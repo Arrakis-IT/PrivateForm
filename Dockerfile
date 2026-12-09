@@ -6,7 +6,7 @@
 # =============================================================================
 
 # --- Stage 0: Build Tailwind CSS ---
-FROM alpine:3.19 AS tailwind-builder
+FROM alpine:3 AS tailwind-builder
 
 ADD --chmod=755 https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.1/tailwindcss-linux-x64 /usr/local/bin/tailwindcss
 
