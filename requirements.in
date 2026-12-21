@@ -1,0 +1,31 @@
+# PrivateForm - Python Dependencies
+# Direct dependencies (pip-compile input). Docker installs requirements.txt.
+# Regenerate on Linux with Python 3.12: on ARM Macs pip-compile drops greenlet.
+
+fastapi>=0.163.2,<1.0.0
+# Required by fastapi (no SDK or exporter installed: nothing is sent). <1.45.2 has DoS CVEs;
+# 1.46 needs fastapi >= 0.165.2
+opentelemetry-api>=1.45.2,<1.46.0
+starlette>=1.11.2,<2.0.0
+anyio>=4.14.2
+uvicorn[standard]>=0.34.0,<1.0.0
+# <2.1: 2.1 makes psycopg 3 the default driver for postgresql:// URLs (we ship psycopg2)
+sqlalchemy>=2.0.59,<2.1.0
+alembic>=1.14.0,<2.0.0
+psycopg2-binary>=2.9.0,<3.0.0
+pydantic>=2.14.4,<3.0.0
+pydantic-settings>=2.14.2,<3.0.0
+PyJWT>=2.15.0,<3.0.0
+# 51.0.0 rejects some valid Fernet keys and tokens (PDF_MASTER_KEY); fixed in 51.0.1
+cryptography>=51.0.1,<52.0.0
+bcrypt>=4.0.0,<5.0.0
+jinja2>=3.1.0,<4.0.0
+python-multipart>=0.0.20,<1.0.0
+fpdf2>=2.7.0,<3.0.0
+pypdf>=7.4.2,<8.0.0
+qrcode[pil]>=8.0.0,<9.0.0
+Pillow>=13.0.0,<14.0.0
+python-dotenv>=1.0.0,<2.0.0
+httpx>=0.28.0,<1.0.0
+# eMudhra/emSign CA compromise: emSign ECC Root CA - G3 intermediates (certifi >= 2026.10.19)
+certifi>=2026.10.19

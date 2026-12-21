@@ -30,14 +30,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Copy requirements files
 WORKDIR /app
-COPY requirements.txt requirements.lock ./
+COPY requirements.txt ./
 
 # Update pip itself before installing dependencies
 RUN pip install --no-cache-dir --only-binary :all: pip==26.2.2
 
 # Install pinned dependencies from lockfile (BuildKit cache avoids re-downloading on cache miss)
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --only-binary :all: --require-hashes -r requirements.lock
+    pip install --only-binary :all: --require-hashes -r requirements.txt
 
 # --- Stage 2: Final production image ---
 FROM python:3.12-slim
