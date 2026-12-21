@@ -15,7 +15,8 @@ psycopg2-binary>=2.9.0,<3.0.0
 pydantic>=2.14.4,<3.0.0
 pydantic-settings>=2.14.2,<3.0.0
 PyJWT>=2.15.0,<3.0.0
-cryptography>=50.0.0,<51.0.0
+# 51.0.0 rejects some valid Fernet keys and tokens (PDF_MASTER_KEY); fixed in 51.0.1
+cryptography>=51.0.1,<52.0.0
 bcrypt>=4.0.0,<5.0.0
 jinja2>=3.1.0,<4.0.0
 python-multipart>=0.0.20,<1.0.0
