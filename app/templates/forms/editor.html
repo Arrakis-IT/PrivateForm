@@ -118,7 +118,7 @@
             </div>
 
             <!-- Conditional fields -->
-            <div class="q-options-block" style="{% if q.question_type not in ['select', 'multiselect'] %}display:none;{% endif %}">
+            <div class="q-options-block{% if q.question_type not in ['select', 'multiselect'] %} hidden{% endif %}">
                 <label for="q{{ loop.index0 }}-options" class="block text-xs text-gray-500 mb-1">Options (une par ligne, min 2, max 10)</label>
                 <textarea id="q{{ loop.index0 }}-options" class="q-options w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 resize-none"
                           rows="3" placeholder="Option 1&#10;Option 2&#10;Option 3"
@@ -128,14 +128,14 @@
                 {% endif %}
             </div>
 
-            <div class="q-number-block" style="{% if q.question_type != 'number' %}display:none;{% endif %}">
+            <div class="q-number-block{% if q.question_type != 'number' %} hidden{% endif %}">
                 <label class="flex items-center gap-2">
                     <input type="checkbox" class="q-decimals" {% if q.allow_decimals %}checked{% endif %}>
                     <span class="text-xs text-gray-500">Permettre les décimales</span>
                 </label>
             </div>
 
-            <div class="q-scale-block" style="{% if q.question_type != 'scale' %}display:none;{% endif %}">
+            <div class="q-scale-block{% if q.question_type != 'scale' %} hidden{% endif %}">
                 <div class="flex gap-4">
                     <div class="flex-1">
                         <label for="q{{ loop.index0 }}-scale1" class="block text-xs text-gray-500 mb-1">Étiquette pour 1 <span class="text-red-500">*</span></label>
@@ -164,7 +164,7 @@
     {% endif %}
 
     <!-- Add question panel -->
-    <div id="add-question-panel" class="bg-white rounded-xl shadow-sm border border-gray-200 border-dashed p-5" {% if questions|length >= max_questions|int %}style="display:none;"{% endif %}>
+    <div id="add-question-panel" class="bg-white rounded-xl shadow-sm border border-gray-200 border-dashed p-5{% if questions|length >= max_questions|int %} hidden{% endif %}">
         <h3 class="text-sm font-semibold text-gray-600 mb-4">+ Ajouter une nouvelle question</h3>
 
         <div class="space-y-3">
@@ -179,7 +179,7 @@
             </div>
 
             <div class="flex gap-4 flex-wrap">
-                <div class="flex-1" style="min-width:180px;">
+                <div class="flex-1 new-q-type-col">
                     <label for="new-q-type" class="block text-xs text-gray-500 mb-1">Type de réponse</label>
                     <select id="new-q-type" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:border-blue-500"
                             >
@@ -206,14 +206,14 @@
             </div>
 
             <!-- Conditional: options -->
-            <div id="new-options-block" style="display:none;">
+            <div id="new-options-block" class="hidden">
                 <span class="block text-xs text-gray-500 mb-1">Options (une par ligne)</span>
                 <textarea id="new-q-options" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 resize-none"
                           rows="3" aria-label="Options (une par ligne)" placeholder="Option 1&#10;Option 2"></textarea>
             </div>
 
             <!-- Conditional: decimals -->
-            <div id="new-number-block" style="display:none;">
+            <div id="new-number-block" class="hidden">
                 <label class="flex items-center gap-2">
                     <input type="checkbox" id="new-q-decimals">
                     <span class="text-xs text-gray-500">Permettre les décimales</span>
@@ -221,7 +221,7 @@
             </div>
 
             <!-- Conditional: scale labels -->
-            <div id="new-scale-block" style="display:none;">
+            <div id="new-scale-block" class="hidden">
                 <div class="flex gap-4">
                     <div class="flex-1">
                         <label for="new-scale-1" class="block text-xs text-gray-500 mb-1">Étiquette pour 1 <span class="text-red-500">*</span></label>
@@ -239,7 +239,7 @@
             </button>
         </div>
     </div>
-    <div id="question-limit-banner" class="bg-yellow-50 border border-yellow-200 text-yellow-700 text-sm rounded-lg px-4 py-3 text-center" {% if questions|length < max_questions|int %}style="display:none;"{% endif %}>
+    <div id="question-limit-banner" class="bg-yellow-50 border border-yellow-200 text-yellow-700 text-sm rounded-lg px-4 py-3 text-center{% if questions|length < max_questions|int %} hidden{% endif %}">
         Limite atteinte : {{ max_questions }} questions maximum par formulaire. Supprimez une question pour en créer une nouvelle, ou contactez-nous à privateform@arrakis.lu pour augmenter votre limite.
     </div>
 
@@ -428,14 +428,14 @@ function addQuestion() {
                 <label class="toggle-switch" aria-label="Obligatoire"><input type="checkbox" class="q-required" ${required?'checked':''}><span class="toggle-slider"></span></label>
             </div>
         </div>
-        <div class="q-options-block" style="${(type==='select'||type==='multiselect')?'':'display:none;'}">
+        <div class="q-options-block ${(type==='select'||type==='multiselect')?'':'hidden'}">
             <span class="block text-xs text-gray-500 mb-1">Options (une par ligne)</span>
             <textarea class="q-options w-full border border-gray-300 rounded-lg px-3 py-2 text-sm resize-none" rows="3" aria-label="Options (une par ligne)">${escapeHtml(document.getElementById('new-q-options').value)}</textarea>
         </div>
-        <div class="q-number-block" style="${type==='number'?'':'display:none;'}">
+        <div class="q-number-block ${type==='number'?'':'hidden'}">
             <label class="flex items-center gap-2"><input type="checkbox" class="q-decimals" ${document.getElementById('new-q-decimals').checked?'checked':''}><span class="text-xs text-gray-500">Permettre les décimales</span></label>
         </div>
-        <div class="q-scale-block" style="${type==='scale'?'':'display:none;'}">
+        <div class="q-scale-block ${type==='scale'?'':'hidden'}">
             <div class="flex gap-4">
                 <div class="flex-1"><span class="block text-xs text-gray-500 mb-1">Étiquette pour 1 *</span><input type="text" class="q-scale-1 w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" aria-label="Étiquette pour 1" maxlength="30" value="${escapeHtml(document.getElementById('new-scale-1').value)}"></div>
                 <div class="flex-1"><span class="block text-xs text-gray-500 mb-1">Étiquette pour 10 *</span><input type="text" class="q-scale-10 w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" aria-label="Étiquette pour 10" maxlength="30" value="${escapeHtml(document.getElementById('new-scale-10').value)}"></div>

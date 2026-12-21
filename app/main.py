@@ -51,7 +51,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     Adds HTTP security headers to every response.
     Generates a per-request CSP nonce stored in request.state.csp_nonce so
     templates can reference it in <script nonce="..."> and <style nonce="...">.
-    This allows removing 'unsafe-inline' from script-src and style-src.
+    'unsafe-inline' is not allowed in script-src or style-src, so style="..."
+    attributes are blocked by the browser: use classes (or element.style in JS).
     """
     async def dispatch(self, request: Request, call_next):
         nonce = secrets.token_urlsafe(16)
@@ -66,7 +67,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
             f"script-src 'self' 'nonce-{nonce}' https://js.hcaptcha.com https://hcaptcha.com; "
-            "style-src 'self' 'unsafe-inline' https://newassets.hcaptcha.com; "
+            f"style-src 'self' 'nonce-{nonce}' https://newassets.hcaptcha.com; "
             "font-src 'self'; "
             "img-src 'self' data: https://newassets.hcaptcha.com; "
             "frame-src https://newassets.hcaptcha.com; "

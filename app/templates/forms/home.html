@@ -107,9 +107,9 @@
 
                     <!-- Toggle active/inactive -->
                     <button class="p-1.5" title="{{ 'Désactiver' if form.is_active else 'Activer' }}" data-action="toggle-form" data-id="{{ form.id }}" data-active="{{ 'true' if form.is_active else 'false' }}">
-                        <label class="toggle-switch" style="width:40px;height:22px;" aria-label="{{ 'Désactiver' if form.is_active else 'Activer' }}">
+                        <label class="toggle-switch" aria-label="{{ 'Désactiver' if form.is_active else 'Activer' }}">
                             <input type="checkbox" {% if form.is_active %}checked{% endif %} disabled>
-                            <span class="toggle-slider" style="height:22px;border-radius:11px;"></span>
+                            <span class="toggle-slider"></span>
                         </label>
                     </button>
 
@@ -160,7 +160,7 @@
             <span id="help-toggle-label">Afficher l'aide</span>
         </button>
 
-        <div id="help-panel" class="bg-white border border-gray-200 rounded-xl overflow-hidden" style="display:none;">
+        <div id="help-panel" class="bg-white border border-gray-200 rounded-xl overflow-hidden hidden">
 
             <!-- Section 1 -->
             <div class="border-b border-gray-100">
@@ -168,7 +168,7 @@
                     <span class="text-sm font-semibold text-gray-700">Créer et gérer des formulaires</span>
                     <svg id="help-1-icon" class="w-4 h-4 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div id="help-1" class="px-5 pb-4 text-sm text-gray-600 space-y-2" style="display:none;">
+                <div id="help-1" class="px-5 pb-4 text-sm text-gray-600 space-y-2 hidden">
                     <p>Utilise le bouton <strong>Nouveau formulaire</strong> pour créer un formulaire. Chaque compte peut avoir jusqu'à <strong>{{ form_limit }} formulaires</strong>.</p>
                     <p>Le <strong>nom du formulaire</strong> est visible uniquement pour toi — il te permet de distinguer tes formulaires dans la liste. Le patient ne le voit pas.</p>
                     <p>Si tu atteins la limite, supprime un formulaire existant ou contacte-nous pour l'augmenter.</p>
@@ -181,7 +181,7 @@
                     <span class="text-sm font-semibold text-gray-700">Ajouter des questions</span>
                     <svg id="help-2-icon" class="w-4 h-4 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div id="help-2" class="px-5 pb-4 text-sm text-gray-600 space-y-2" style="display:none;">
+                <div id="help-2" class="px-5 pb-4 text-sm text-gray-600 space-y-2 hidden">
                     <p>Un formulaire peut contenir jusqu'à <strong>{{ question_limit }} questions</strong>. Chaque question a un type de réponse : texte libre, oui/non, liste déroulante, date, nombre, email, téléphone ou échelle.</p>
                     <p>Si une question est marquée <strong>obligatoire</strong>, le patient ne pourra pas envoyer le formulaire sans y répondre.</p>
                     <p>⚠️ N'oublie pas de cliquer sur <strong>Ajouter la question</strong> après avoir rempli les champs — sinon la question ne sera pas incluse dans le formulaire.</p>
@@ -194,7 +194,7 @@
                     <span class="text-sm font-semibold text-gray-700">Enregistrer et éditer</span>
                     <svg id="help-3-icon" class="w-4 h-4 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div id="help-3" class="px-5 pb-4 text-sm text-gray-600 space-y-2" style="display:none;">
+                <div id="help-3" class="px-5 pb-4 text-sm text-gray-600 space-y-2 hidden">
                     <p>En bas de l'éditeur, tu trouveras deux boutons :</p>
                     <ul class="list-disc pl-4 space-y-1">
                         <li><strong>Enregistrer</strong> — sauvegarde les modifications et reste dans l'éditeur.</li>
@@ -210,7 +210,7 @@
                     <span class="text-sm font-semibold text-gray-700">Activer et désactiver un formulaire</span>
                     <svg id="help-4-icon" class="w-4 h-4 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div id="help-4" class="px-5 pb-4 text-sm text-gray-600 space-y-2" style="display:none;">
+                <div id="help-4" class="px-5 pb-4 text-sm text-gray-600 space-y-2 hidden">
                     <p>L'<strong>interrupteur</strong> de chaque formulaire contrôle s'il est accessible aux patients :</p>
                     <ul class="list-disc pl-4 space-y-1">
                         <li><span class="text-green-600 font-medium">Actif</span> — le formulaire est accessible. Tout patient disposant du lien peut l'ouvrir et l'envoyer.</li>
@@ -226,7 +226,7 @@
                     <span class="text-sm font-semibold text-gray-700">Partager le formulaire avec les patients</span>
                     <svg id="help-5-icon" class="w-4 h-4 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div id="help-5" class="px-5 pb-4 text-sm text-gray-600 space-y-2" style="display:none;">
+                <div id="help-5" class="px-5 pb-4 text-sm text-gray-600 space-y-2 hidden">
                     <p>Clique sur l'icône de <strong>partage 🔗</strong> pour obtenir le lien et le QR code du formulaire.</p>
                     <ul class="list-disc pl-4 space-y-1">
                         <li><strong>Copier l'URL</strong> — colle le lien dans un email, un SMS ou sur ton site.</li>
@@ -285,8 +285,8 @@ const HELP_KEY = "pf_help_open";
 function toggleHelp() {
     const panel = document.getElementById("help-panel");
     const label = document.getElementById("help-toggle-label");
-    const isOpen = panel.style.display !== "none";
-    panel.style.display = isOpen ? "none" : "block";
+    const isOpen = !panel.classList.contains("hidden");
+    panel.classList.toggle("hidden", isOpen);
     label.textContent = isOpen ? "Afficher l'aide" : "Masquer l'aide";
     localStorage.setItem(HELP_KEY, isOpen ? "0" : "1");
 }
@@ -294,8 +294,8 @@ function toggleHelp() {
 function toggleSection(id) {
     const content = document.getElementById(id);
     const icon = document.getElementById(id + "-icon");
-    const isOpen = content.style.display !== "none";
-    content.style.display = isOpen ? "none" : "block";
+    const isOpen = !content.classList.contains("hidden");
+    content.classList.toggle("hidden", isOpen);
     icon.style.transform = isOpen ? "" : "rotate(180deg)";
 }
 
@@ -312,12 +312,12 @@ function toggleSection(id) {
 (function() {
     const pref = localStorage.getItem(HELP_KEY);
     if (pref === null || pref === "1") {
-        document.getElementById("help-panel").style.display = "block";
+        document.getElementById("help-panel").classList.remove("hidden");
         document.getElementById("help-toggle-label").textContent = "Masquer l'aide";
         if (pref === null) {
             // First visit: expand all sections
             for (let i = 1; i <= 5; i++) {
-                document.getElementById(`help-${i}`).style.display = "block";
+                document.getElementById(`help-${i}`).classList.remove("hidden");
                 document.getElementById(`help-${i}-icon`).style.transform = "rotate(180deg)";
             }
         }
