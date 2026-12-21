@@ -358,12 +358,14 @@ async function confirmDelete() {
 // ==========================================================================
 let shareQRData = null;
 let shareFormName = "";
+let shareFormSlug = "";
 function closeShareModal() {
     document.getElementById("share-modal").classList.remove("active");
 }
-function showShareModal(url, qrBase64, formName) {
+function showShareModal(url, qrBase64, formName, formSlug) {
     shareQRData = qrBase64;
     shareFormName = formName;
+    shareFormSlug = formSlug;
     document.getElementById("share-url").textContent = url;
     const qrImg = document.createElement("img");
     qrImg.src = `data:image/png;base64,${qrBase64}`;
@@ -383,10 +385,14 @@ function copyShareUrl() {
 }
 function downloadQR() {
     if (!shareQRData) return;
-    const slug = shareFormName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+$/, "");
+    // ASCII file name without accents; falls back to the form slug if nothing is left
+    const name = shareFormName.toLowerCase()
+        .replace(/œ/g, "oe").replace(/æ/g, "ae")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || shareFormSlug;
     const link = document.createElement("a");
     link.href = `data:image/png;base64,${shareQRData}`;
-    link.download = `privateform_qr_${slug}.png`;
+    link.download = `privateform_qr_${name}.png`;
     link.click();
 }
 

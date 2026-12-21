@@ -335,7 +335,7 @@ async def send_password_changed_email(to_email: str, doctor_name: str, change_ti
     </div>
 
     <p>Toutes les sessions actives ont été fermées par mesure de sécurité.
-    Vous devrez vous reconnectez lors de votre prochaine visite.</p>
+    Vous devrez vous reconnecter lors de votre prochaine visite.</p>
 
     <div class="warning">
         Si vous n'êtes pas à l'origine de ce changement, contactez-nous

@@ -451,39 +451,3 @@ async def get_share_data(form_id: str, db: DbSession,
         "qr_base64": qr_base64,
         "slug": form.slug,
     })
-
-
-# =============================================================================
-# Download QR as PNG
-# =============================================================================
-
-@router.get("/form/{form_id}/qr-download")
-async def download_qr(form_id: str, db: DbSession,
-                      doctor_id: CurrentDoctorId):
-    from fastapi.responses import Response
-
-    form = get_form(db, form_id, doctor_id)
-    if not form:
-        return RedirectResponse(url=DOCTOR_HOME_URL, status_code=302)
-
-    url = build_form_url(form.slug)
-    qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=10, border=4)
-    qr.add_data(url)
-    qr.make(fit=True)
-
-    img = qr.make_image(fill_color="black", back_color="white")
-    img = img.resize((300, 300))
-
-    buffer = io.BytesIO()
-    img.save(buffer, format="PNG")
-    buffer.seek(0)
-
-    # Filename: privateform_qr_[form_name].png
-    safe_name = "".join(c if c.isalnum() or c in ("-", "_", " ") else "" for c in form.name)
-    filename = f"privateform_qr_{safe_name}.png"
-
-    return Response(
-        content=buffer.read(),
-        media_type="image/png",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-    )

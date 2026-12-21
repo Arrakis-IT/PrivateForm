@@ -273,7 +273,7 @@ async function shareForm(formId) {
     try {
         const res = await fetch(`/doctor/form/${formId}/share`);
         const data = await res.json();
-        showShareModal(data.url, data.qr_base64, data.form_name);
+        showShareModal(data.url, data.qr_base64, data.form_name, data.slug);
     } catch(e) { showToast("Erreur lors de la génération du QR.", "error"); }
 }
 
