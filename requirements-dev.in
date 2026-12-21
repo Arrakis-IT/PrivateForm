@@ -1,0 +1,7 @@
+# PrivateForm - Test dependencies (pip-compile input). Not installed in production.
+# Constrained to the production lock so shared packages keep the same versions.
+# Regenerate on Linux with Python 3.12, like requirements.txt:
+#   pip-compile --allow-unsafe --generate-hashes --output-file=requirements-dev.txt requirements-dev.in
+-c requirements.txt
+
+pytest>=8.3.0,<10.0.0

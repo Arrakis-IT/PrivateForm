@@ -23,6 +23,31 @@ This means:
 
 See LICENSE for full terms.
 
+## 🧪 Tests
+
+The test suite only needs Docker:
+
+```bash
+bash scripts/run-tests.sh
+```
+
+It starts a throwaway PostgreSQL (in memory, no published ports) and runs
+pytest in a container with the same Python and system packages as production.
+Both are removed afterwards, and the script exits with pytest's exit code.
+Extra arguments go to pytest, e.g. `bash scripts/run-tests.sh -k reset -x`.
+
+- Covers sessions (password reset and change, account deletion, logout,
+  crafted JWTs), email links (hashed, lifetime, single use), the logout
+  denylist, the pages around them, SQL error logging and the migrations from
+  schema 0002.
+- Uses no real secrets: keys are generated at random on every run, emails are
+  captured in memory and nothing is sent.
+- Test files (`tests/`, `Dockerfile.test`, `docker-compose.test.yml`,
+  `requirements-dev.*`) are not part of the production image.
+- Test dependencies are in `requirements-dev.in`, locked in
+  `requirements-dev.txt` (regenerate on Linux with Python 3.12, like
+  `requirements.txt`).
+
 ## 🔐 Security Audits
 
 We welcome security researchers to audit this code. Please report vulnerabilities responsibly to privateform@arrakis.lu

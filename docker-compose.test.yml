@@ -1,0 +1,48 @@
+# =============================================================================
+# PrivateForm - Test environment (not used in production)
+# =============================================================================
+# Ephemeral PostgreSQL in memory, no published ports, separate project name.
+# Only test credentials: the test secrets are generated at random by
+# tests/conftest.py on every run.
+# Run everything with: bash scripts/run-tests.sh
+# =============================================================================
+
+name: privateform-test
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: privateform_test
+      POSTGRES_USER: privateform_test
+      POSTGRES_PASSWORD: test-only-password
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U privateform_test -d privateform_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: privateform_test
+      DB_USER: privateform_test
+      DB_PASSWORD: test-only-password
+    # Only what the tests need: never the repo root (.env, secrets/)
+    volumes:
+      - ./app:/app/app:ro
+      - ./migrations:/app/migrations:ro
+      - ./alembic.ini:/app/alembic.ini:ro
+      - ./tests:/app/tests:ro
+    tmpfs:
+      - /app/logs:uid=999,gid=999
+    command: ["pytest", "-c", "tests/pytest.ini"]

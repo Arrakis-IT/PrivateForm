@@ -24,3 +24,4 @@
 **/secrets.dev.yaml
 **/values.dev.yaml
 LICENSE
+scripts/run-tests.sh
