@@ -159,9 +159,20 @@ echo "  ✓ Build completed."
 echo ""
 
 # ---------------------------------------------------------------
-# STEP 7: Deploy
+# STEP 7: Migration
 # ---------------------------------------------------------------
-echo "[STEP 7] Starting containers..."
+# Runs with the new image before the app is (re)started. Compose starts the
+# database first and waits until it is healthy. If the migration fails, the
+# script stops and the running app is left untouched.
+echo "[STEP 7] Running Alembic migration..."
+docker compose -f docker-compose.yml run --rm --entrypoint alembic app upgrade head
+echo "  ✓ Migration completed."
+echo ""
+
+# ---------------------------------------------------------------
+# STEP 8: Deploy
+# ---------------------------------------------------------------
+echo "[STEP 8] Starting containers..."
 docker compose -f docker-compose.yml up -d
 echo ""
 
@@ -175,14 +186,6 @@ for i in $(seq 1 30); do
     echo "  . (attempt ${i}/30)"
     sleep 2
 done
-echo ""
-
-# ---------------------------------------------------------------
-# STEP 8: Migration
-# ---------------------------------------------------------------
-echo "[STEP 8] Running Alembic migration..."
-docker compose -f docker-compose.yml exec app alembic upgrade head
-echo "  ✓ Migration completed."
 echo ""
 
 # ---------------------------------------------------------------
