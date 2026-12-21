@@ -19,7 +19,7 @@ from typing import Annotated
 from zoneinfo import ZoneInfo
 from datetime import datetime
 from fastapi import APIRouter, Request, Depends
-from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse
+from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -102,6 +102,7 @@ async def profile_page(
         created_str = created_lux.strftime("%d/%m/%Y à %H:%M (CET)")
 
     return templates.TemplateResponse(request, "forms/profile.html", {
+        "session_check": True,
         "doctor": doctor_to_dict(doctor),
         "created_at_formatted": created_str,
         "specialties": MEDICAL_SPECIALTIES,
@@ -152,6 +153,16 @@ async def profile_update(
     logger.info("Profile updated")
 
     return JSONResponse({"success": True, "message": "Profil mis à jour avec succès."})
+
+
+# =============================================================================
+# GET /doctor/session-check — Polled by the pages to detect a closed session
+# =============================================================================
+
+@router.get("/session-check", status_code=204)
+async def session_check(doctor_id: CurrentDoctorId):
+    """Returns 204 if the session is valid; the dependency raises 401 otherwise."""
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
 
 # =============================================================================

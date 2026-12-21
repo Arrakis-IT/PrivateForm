@@ -191,6 +191,7 @@ async def home(request: Request, db: DbSession,
     at_limit = total_forms >= doctor.form_limit
 
     return templates.TemplateResponse(request, "forms/home.html", {
+        "session_check": True,
         "doctor": doctor,
         "forms": forms_data,
         "at_limit": at_limit,
@@ -217,6 +218,7 @@ async def new_form_page(request: Request, db: DbSession,
         return RedirectResponse(url=DOCTOR_HOME_URL, status_code=302)
 
     return templates.TemplateResponse(request, "forms/editor.html", {
+        "session_check": True,
         "doctor": doctor,
         "form": None,
         "form_name": "",
@@ -332,6 +334,7 @@ async def edit_form_page(request: Request, form_id: str, db: DbSession,
     questions = [question_to_dict(q) for q in form.questions]
 
     return templates.TemplateResponse(request, "forms/editor.html", {
+        "session_check": True,
         "doctor": doctor,
         "form": form,
         "form_name": form.name,
