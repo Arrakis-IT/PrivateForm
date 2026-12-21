@@ -14,13 +14,18 @@
 #
 # See LICENSE file for full terms.
 
+import hashlib
 import re
+from typing import Annotated
 from datetime import datetime, timedelta, timezone
 import jwt
 from jwt.exceptions import InvalidTokenError
 import bcrypt
-from fastapi import Request, HTTPException
+from fastapi import Depends, Request, HTTPException
 from fastapi.responses import Response
+from sqlalchemy.orm import Session
+from app.core.database import get_db
+from app.core.models import Doctor
 from app.core.settings import settings
 from app.auth.token_denylist import denylist
 
@@ -81,36 +86,67 @@ def is_password_valid(password: str) -> bool:
 
 
 # =============================================================================
+# Email link tokens (verification and password reset)
+# =============================================================================
+
+def hash_token(token: str) -> str:
+    """
+    Returns the value stored in the DB for an email link token.
+    A plain SHA-256 is enough: tokens are 256-bit random values.
+    """
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+# =============================================================================
 # JWT Tokens
 # =============================================================================
 
-def create_access_token(doctor_id: str) -> str:
+def create_access_token(doctor_id: str, token_version: int) -> str:
     """
-    Creates a JWT with the doctor's ID.
+    Creates a JWT with the doctor's ID and current token_version.
     Expires according to JWT_EXPIRATION_MINUTES (2 hours by default).
     """
     now = datetime.now(timezone.utc)
     payload = {
         "sub": doctor_id,
+        "ver": token_version,
         "iat": now,
         "exp": now + timedelta(minutes=settings.JWT_EXPIRATION_MINUTES),
     }
     return jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
 
 
-def decode_access_token(token: str) -> str | None:
+def get_session_doctor_id(request: Request, db: Session) -> str | None:
     """
-    Decodes a JWT and returns the doctor_id.
-    Returns None if token is invalid, expired, or has been revoked.
+    Returns the doctor_id of the session in the request cookie, or None.
+    This is the only place where a session is validated: signature, expiry,
+    denylist (logout), and token_version against the DB (password change,
+    password reset or deleted account).
     """
-    if denylist.is_denied(token):
+    token = get_token_from_cookie(request)
+    if not token or denylist.is_denied(token):
         return None
     try:
         payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
-        return payload.get("sub")
     except InvalidTokenError:
         return None
-    
+
+    doctor_id = payload.get("sub")
+    version = payload.get("ver")
+    if not doctor_id or version is None:
+        return None
+
+    current_version = db.query(Doctor.token_version).filter(Doctor.id == doctor_id).scalar()
+    return doctor_id if version == current_version else None
+
+
+def revoke_all_sessions(doctor: Doctor) -> None:
+    """
+    Revokes every open session of the doctor. The caller must commit.
+    Incremented in SQL so that simultaneous changes are not lost.
+    """
+    doctor.token_version = Doctor.token_version + 1
+
 
 def revoke_token(token: str) -> None:
     """
@@ -162,17 +198,16 @@ def get_token_from_cookie(request: Request) -> str | None:
 # Dependency: Get authenticated doctor
 # =============================================================================
 
-def get_current_doctor_id(request: Request) -> str:
+def get_current_doctor_id(request: Request, db: Annotated[Session, Depends(get_db)]) -> str:
     """
     FastAPI dependency that extracts and validates token from cookie.
     Returns doctor_id if valid.
-    Raises HTTP 401 if there's no token or it's invalid/expired.
+    Raises HTTP 401 if there's no token or it's invalid/expired/revoked.
     """
-    token = get_token_from_cookie(request)
-    if not token:
+    if not get_token_from_cookie(request):
         raise HTTPException(status_code=401, detail="Non authentifié")
 
-    doctor_id = decode_access_token(token)
+    doctor_id = get_session_doctor_id(request, db)
     if not doctor_id:
         raise HTTPException(status_code=401, detail="Session expirée")
 

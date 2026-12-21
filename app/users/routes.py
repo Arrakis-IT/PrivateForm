@@ -28,7 +28,7 @@ from app.core.models import Doctor, MEDICAL_SPECIALTIES, AVAILABLE_COUNTRIES
 from app.auth.utils import (
     get_current_doctor_id, hash_password, verify_password,
     is_password_valid, validate_password_strength,
-    clear_auth_cookie, revoke_token,
+    clear_auth_cookie, revoke_all_sessions,
 )
 from app.auth.crypto import encrypt_pdf_password
 from app.email.service import send_password_changed_email
@@ -191,6 +191,7 @@ async def change_password(
 
     # Apply
     doctor.password_hash = hash_password(new_password)
+    revoke_all_sessions(doctor)
     db.commit()
 
     # Send confirmation email
@@ -202,8 +203,10 @@ async def change_password(
 
     logger.info("Login password changed")
 
-    # Close current session (client must logout)
-    return JSONResponse({"success": True, "message": "Mot de passe modifié. Vous allez être déconnecté.", "logout": True})
+    # All sessions are revoked, including this one
+    response = JSONResponse({"success": True, "message": "Mot de passe modifié. Vous allez être déconnecté.", "logout": True})
+    clear_auth_cookie(response)
+    return response
 
 
 # =============================================================================
@@ -268,12 +271,8 @@ async def delete_account(
     if not verify_password(password, doctor.password_hash):
         return JSONResponse({"success": False, "error": "Mot de passe incorrect."}, status_code=400)
 
-    # Revoke current JWT before deleting
-    token = request.cookies.get("access_token")
-    if token:
-        revoke_token(token)
-
-    # Delete doctor — cascades to forms, questions, tokens
+    # Delete doctor — cascades to forms, questions, tokens.
+    # Every open session stops being valid because the doctor no longer exists.
     db.delete(doctor)
     db.commit()
 

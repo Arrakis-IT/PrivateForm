@@ -30,6 +30,7 @@ engine = create_engine(
     pool_pre_ping=True,          # Verify connection before using
     pool_size=5,                 # Connection pool size
     max_overflow=10,             # Extra connections if pool is full
+    hide_parameters=True,        # Keep bound values (tokens, emails) out of error logs
 )
 
 # Session factory

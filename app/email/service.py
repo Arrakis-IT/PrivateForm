@@ -296,7 +296,7 @@ async def send_password_reset_email(to_email: str, doctor_name: str, reset_url: 
         <a href="{reset_url}" class="btn">Réinitialiser mon mot de passe</a>
     </div>
 
-    <p>Ce lien expirera dans <strong>24 heures</strong>.</p>
+    <p>Ce lien expirera dans <strong>1 heure</strong>.</p>
 
     <p>Si le bouton ci-dessus ne fonctionne pas, copiez et collez le lien suivant
     dans votre navigateur :</p>

@@ -58,6 +58,8 @@ class Doctor(Base):
     country: str = Column(String, nullable=True)
     newsletter: bool = Column(Boolean, default=False)
     is_verified: bool = Column(Boolean, default=False)
+    # Copied into each JWT at login; increasing it revokes every open session.
+    token_version: int = Column(Integer, nullable=False, default=0, server_default="0")
     form_limit: int = Column(Integer, default=5)                   # Configurable per doctor
     question_limit: int = Column(Integer, default=10)              # Max questions per form, configurable per doctor
 
@@ -125,7 +127,7 @@ class VerificationToken(Base):
 
     id: str = Column(String, primary_key=True, default=generate_uuid)
     doctor_id: str = Column(String, ForeignKey(FK_DOCTOR_ID), nullable=False)
-    token: str = Column(String, unique=True, nullable=False, index=True)
+    token: str = Column(String, unique=True, nullable=False, index=True)  # SHA-256, never the raw token
     is_used: bool = Column(Boolean, default=False)
     expires_at: datetime = Column(DateTime(timezone=True), nullable=False)
     created_at: datetime = Column(DateTime(timezone=True), server_default=func.now())
@@ -142,7 +144,7 @@ class PasswordResetToken(Base):
 
     id: str = Column(String, primary_key=True, default=generate_uuid)
     doctor_id: str = Column(String, ForeignKey(FK_DOCTOR_ID), nullable=False)
-    token: str = Column(String, unique=True, nullable=False, index=True)
+    token: str = Column(String, unique=True, nullable=False, index=True)  # SHA-256, never the raw token
     is_used: bool = Column(Boolean, default=False)
     expires_at: datetime = Column(DateTime(timezone=True), nullable=False)
     created_at: datetime = Column(DateTime(timezone=True), server_default=func.now())

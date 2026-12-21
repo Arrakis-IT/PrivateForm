@@ -29,8 +29,8 @@ from app.core.models import Doctor, VerificationToken, PasswordResetToken, MEDIC
 from app.auth.utils import (
     hash_password, verify_password, is_password_valid, validate_password_strength,
     create_access_token, set_auth_cookie, clear_auth_cookie,
-    get_token_from_cookie, decode_access_token, revoke_token,is_valid_email,
-    get_dummy_hash,
+    get_token_from_cookie, get_session_doctor_id, revoke_token, is_valid_email,
+    get_dummy_hash, hash_token, revoke_all_sessions,
 )
 from app.auth.crypto import encrypt_pdf_password
 from app.core.rate_limiter import check_password_reset, check_verification_resend, check_login, check_register, brevo_quota
@@ -85,9 +85,8 @@ def build_url(path: str) -> str:
 # =============================================================================
 
 @router.get("/", response_class=HTMLResponse)
-async def landing(request: Request):
-    token = get_token_from_cookie(request)
-    if token and decode_access_token(token):
+async def landing(request: Request, db: DbSession):
+    if get_session_doctor_id(request, db):
         return RedirectResponse(url=DOCTOR_HOME_URL)
     return templates.TemplateResponse(request, "base/landing.html", {})
 
@@ -97,9 +96,8 @@ async def landing(request: Request):
 # =============================================================================
 
 @router.get("/register", response_class=HTMLResponse)
-async def register_page(request: Request):
-    token = get_token_from_cookie(request)
-    if token and decode_access_token(token):
+async def register_page(request: Request, db: DbSession):
+    if get_session_doctor_id(request, db):
         return RedirectResponse(url=DOCTOR_HOME_URL)
     if brevo_quota.is_blocked():
         return templates.TemplateResponse(request, REGISTER_TEMPLATE, {
@@ -213,7 +211,7 @@ async def register_submit(request: Request, db: DbSession):
     token = generate_token()
     db.add(VerificationToken(
         doctor_id=doctor.id,
-        token=token,
+        token=hash_token(token),
         expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
     ))
     db.commit()
@@ -272,7 +270,7 @@ async def resend_verification(request: Request, db: DbSession):
     token = generate_token()
     db.add(VerificationToken(
         doctor_id=doctor.id,
-        token=token,
+        token=hash_token(token),
         expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
     ))
     db.commit()
@@ -303,7 +301,7 @@ async def verify_email(request: Request, db: DbSession):
         })
 
     vt = db.query(VerificationToken).filter(
-        VerificationToken.token == token, VerificationToken.is_used == False
+        VerificationToken.token == hash_token(token), VerificationToken.is_used == False
     ).first()
 
     if not vt:
@@ -335,9 +333,8 @@ async def verify_email(request: Request, db: DbSession):
 # =============================================================================
 
 @router.get("/login", response_class=HTMLResponse)
-async def login_page(request: Request):
-    token = get_token_from_cookie(request)
-    if token and decode_access_token(token):
+async def login_page(request: Request, db: DbSession):
+    if get_session_doctor_id(request, db):
         return RedirectResponse(url=DOCTOR_HOME_URL)
     return templates.TemplateResponse(request, LOGIN_TEMPLATE, {"errors": {}, "form_data": {}})
 
@@ -387,7 +384,7 @@ async def login_submit(request: Request, db: DbSession):
             "form_data": {"email": email},
         }, status_code=401)
 
-    access_token = create_access_token(doctor.id)
+    access_token = create_access_token(doctor.id, doctor.token_version)
     response = RedirectResponse(url=DOCTOR_HOME_URL, status_code=302)
     set_auth_cookie(response, access_token)
 
@@ -447,8 +444,8 @@ async def forgot_password_submit(request: Request, db: DbSession):
         token = generate_token()
         db.add(PasswordResetToken(
             doctor_id=doctor.id,
-            token=token,
-            expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
+            token=hash_token(token),
+            expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
         ))
         db.commit()
 
@@ -480,7 +477,7 @@ async def reset_password_page(request: Request, db: DbSession):
         })
 
     rt = db.query(PasswordResetToken).filter(
-        PasswordResetToken.token == token, PasswordResetToken.is_used == False
+        PasswordResetToken.token == hash_token(token), PasswordResetToken.is_used == False
     ).first()
 
     if not rt or rt.expires_at < datetime.now(timezone.utc):
@@ -502,7 +499,7 @@ async def reset_password_submit(request: Request, db: DbSession):
     new_password = form_data.get("password") or ""
 
     rt = db.query(PasswordResetToken).filter(
-        PasswordResetToken.token == token, PasswordResetToken.is_used == False
+        PasswordResetToken.token == hash_token(token), PasswordResetToken.is_used == False
     ).first()
 
     if not rt or rt.expires_at < datetime.now(timezone.utc):
@@ -526,7 +523,11 @@ async def reset_password_submit(request: Request, db: DbSession):
     doctor = get_doctor_by_id(db, rt.doctor_id)
     if doctor:
         doctor.password_hash = hash_password(new_password)
-        rt.is_used = True
+        # Invalidate this link and any other pending one
+        db.query(PasswordResetToken).filter(
+            PasswordResetToken.doctor_id == doctor.id, PasswordResetToken.is_used == False
+        ).update({PasswordResetToken.is_used: True}, synchronize_session=False)
+        revoke_all_sessions(doctor)
         db.commit()
 
         change_timestamp = datetime.now(LUX_TZ).strftime("%d/%m/%Y à %H:%M (%Z)")
