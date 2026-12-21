@@ -1,0 +1,36 @@
+# =============================================================================
+# PrivateForm - Test suite
+# =============================================================================
+# Runs the same command as locally: bash scripts/run-tests.sh
+# (ephemeral PostgreSQL from docker-compose.test.yml; random test keys,
+# no repository secrets).
+# =============================================================================
+
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: pytest (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the test suite
+        run: bash scripts/run-tests.sh
