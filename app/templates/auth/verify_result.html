@@ -35,7 +35,10 @@
         <h1 class="text-xl font-bold text-gray-800 mb-2">Lien expiré</h1>
         <p class="text-gray-500 text-sm mb-6">Ce lien a expiré après 24 heures. Veuillez en demander un nouveau.</p>
         {% if context == "verification" %}
-        <a href="/login" class="btn-primary inline-block px-8 py-2.5 rounded-lg font-semibold text-sm">Retour à la connexion</a>
+        <a href="/resend-verification" class="btn-primary inline-block px-8 py-2.5 rounded-lg font-semibold text-sm">Demander un nouveau lien</a>
+        <p class="text-gray-400 text-xs mt-6">
+            <a href="/login" class="text-blue-600 hover:underline">Retourner à la connexion</a>
+        </p>
         {% else %}
         <a href="/forgot-password" class="btn-primary inline-block px-8 py-2.5 rounded-lg font-semibold text-sm">Demander un nouveau lien</a>
         {% endif %}
@@ -50,6 +53,11 @@
         <h1 class="text-xl font-bold text-gray-800 mb-2">Lien invalide</h1>
         <p class="text-gray-500 text-sm mb-6">Ce lien est invalide ou a déjà été utilisé.</p>
         <a href="/login" class="btn-primary inline-block px-8 py-2.5 rounded-lg font-semibold text-sm">Retour à la connexion</a>
+        {% if context == "verification" %}
+        <p class="text-gray-400 text-xs mt-6">
+            Votre compte n'est pas encore activé ? <a href="/resend-verification" class="text-blue-600 hover:underline">Demander un nouveau lien</a>
+        </p>
+        {% endif %}
         {% endif %}
     </div>
 </div>

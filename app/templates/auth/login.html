@@ -31,9 +31,12 @@
             </div>
 
             <!-- Error message (generic) -->
-            {% if error %}
+            {% if errors.general %}
             <div class="bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg px-4 py-3">
-                {{ error }}
+                {{ errors.general }}
+                {% if unverified %}
+                <a href="/resend-verification" class="font-medium hover:underline text-blue-600">Renvoyer l'email de vérification</a>
+                {% endif %}
             </div>
             {% endif %}
 

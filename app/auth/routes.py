@@ -381,6 +381,7 @@ async def login_submit(request: Request, db: DbSession):
     if not doctor.is_verified:
         return templates.TemplateResponse(request, LOGIN_TEMPLATE, {
             "errors": {"general": "Veuillez vérifier votre email avant de vous connecter."},
+            "unverified": True,
             "form_data": {"email": email},
         }, status_code=401)
 
