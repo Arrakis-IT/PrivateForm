@@ -1,6 +1,5 @@
 """Server-side session revocation: token_version, logout and crafted JWTs."""
 
-import time
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -28,6 +27,7 @@ def test_jwt_carries_token_version():
                          algorithms=[settings.JWT_ALGORITHM])
     assert payload["sub"] == doctor_id
     assert payload["ver"] == 0
+    assert len(payload["jti"]) >= 20
 
 
 def test_reset_closes_every_session(sent_emails):
@@ -109,16 +109,12 @@ def test_account_deletion_closes_every_session():
 
 def test_logout_closes_only_that_session():
     create_doctor()
-    a = login()
-    time.sleep(1.1)  # JWT claims have one-second resolution: see the next test
-    b = login()
+    a, b = login(), login()
     jwt_a = a.cookies["privateform_token"]
     assert a.get("/logout").status_code == 302
     assert (home_status(client_with_jwt(jwt_a)), home_status(b)) == (401, 200)
 
 
-@pytest.mark.xfail(strict=True, reason="Known issue: two logins in the same second get the same JWT, "
-                                       "so logging out one closes the other. Fix: add a random jti claim.")
 def test_sessions_opened_in_the_same_second_are_distinct(monkeypatch):
     frozen = datetime.now(timezone.utc)
 
@@ -131,6 +127,19 @@ def test_sessions_opened_in_the_same_second_are_distinct(monkeypatch):
     create_doctor()
     a, b = login(), login()
     assert a.cookies["privateform_token"] != b.cookies["privateform_token"]
+    a.get("/logout")
+    assert (home_status(a), home_status(b)) == (401, 200)
+
+
+def test_session_issued_before_jti_stays_valid():
+    """JWTs issued before the jti claim existed: valid, and logout closes only that one."""
+    doctor_id = create_doctor()
+    old = crafted_jwt(doctor_id, ver=0)
+    assert "jti" not in jwt.decode(old, options={"verify_signature": False})
+    other = login()
+    assert home_status(client_with_jwt(old)) == 200
+    client_with_jwt(old).get("/logout")
+    assert (home_status(client_with_jwt(old)), home_status(other)) == (401, 200)
 
 
 def crafted_jwt(doctor_id: str, key: str | None = None, **claims) -> str:

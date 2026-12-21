@@ -16,6 +16,7 @@
 
 import hashlib
 import re
+import secrets
 from typing import Annotated
 from datetime import datetime, timedelta, timezone
 import jwt
@@ -111,6 +112,10 @@ def create_access_token(doctor_id: str, token_version: int) -> str:
     payload = {
         "sub": doctor_id,
         "ver": token_version,
+        # Random id: two logins in the same second must not get the same JWT,
+        # or logging out one would close the other. Not checked on validation,
+        # so JWTs issued before it was added stay valid.
+        "jti": secrets.token_urlsafe(16),
         "iat": now,
         "exp": now + timedelta(minutes=settings.JWT_EXPIRATION_MINUTES),
     }
