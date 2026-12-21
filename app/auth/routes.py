@@ -398,11 +398,11 @@ async def login_submit(request: Request, db: DbSession):
 # =============================================================================
 
 @router.get("/logout")
-async def logout(request: Request):
+async def logout(request: Request, db: DbSession):
     token = get_token_from_cookie(request)
     response = RedirectResponse(url="/", status_code=302)
     if token:
-        revoke_token(token)
+        revoke_token(token, db)
     clear_auth_cookie(response)
     return response
 

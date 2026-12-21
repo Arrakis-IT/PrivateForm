@@ -154,6 +154,16 @@ class PasswordResetToken(Base):
 
 
 # -----------------------------------------------------------------------------
+# Model: RevokedToken (JWTs closed by logout, until they expire)
+# -----------------------------------------------------------------------------
+class RevokedToken(Base):
+    __tablename__ = "revoked_tokens"
+
+    token_hash: str = Column(String(64), primary_key=True)          # SHA-256 of the JWT, never the JWT
+    expires_at: datetime = Column(DateTime(timezone=True), nullable=False, index=True)  # JWT exp
+
+
+# -----------------------------------------------------------------------------
 # Constants: Valid question types
 # -----------------------------------------------------------------------------
 VALID_QUESTION_TYPES = [

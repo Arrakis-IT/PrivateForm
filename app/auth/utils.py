@@ -23,11 +23,12 @@ from jwt.exceptions import InvalidTokenError
 import bcrypt
 from fastapi import Depends, Request, HTTPException
 from fastapi.responses import Response
+from sqlalchemy import delete, exists, func
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.core.models import Doctor
+from app.core.models import Doctor, RevokedToken
 from app.core.settings import settings
-from app.auth.token_denylist import denylist
 
 # Pre-computed dummy hash to prevent user enumeration via timing attacks.
 # verify_password() is always called, even when the email doesn't exist.
@@ -120,11 +121,11 @@ def get_session_doctor_id(request: Request, db: Session) -> str | None:
     """
     Returns the doctor_id of the session in the request cookie, or None.
     This is the only place where a session is validated: signature, expiry,
-    denylist (logout), and token_version against the DB (password change,
-    password reset or deleted account).
+    revoked_tokens (logout) and token_version (password change, password reset
+    or deleted account), both read from the DB in a single query.
     """
     token = get_token_from_cookie(request)
-    if not token or denylist.is_denied(token):
+    if not token:
         return None
     try:
         payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
@@ -136,8 +137,14 @@ def get_session_doctor_id(request: Request, db: Session) -> str | None:
     if not doctor_id or version is None:
         return None
 
-    current_version = db.query(Doctor.token_version).filter(Doctor.id == doctor_id).scalar()
-    return doctor_id if version == current_version else None
+    row = db.query(
+        Doctor.token_version,
+        exists().where(RevokedToken.token_hash == hash_token(token)),
+    ).filter(Doctor.id == doctor_id).first()
+    if row is None:
+        return None
+    current_version, revoked = row
+    return doctor_id if version == current_version and not revoked else None
 
 
 def revoke_all_sessions(doctor: Doctor) -> None:
@@ -148,17 +155,24 @@ def revoke_all_sessions(doctor: Doctor) -> None:
     doctor.token_version = Doctor.token_version + 1
 
 
-def revoke_token(token: str) -> None:
+def revoke_token(token: str, db: Session) -> None:
     """
-    Adds a token to the denylist using its real expiry from the payload.
-    Called on logout to immediately invalidate the session.
+    Closes one session (logout) by storing the JWT hash until its expiry.
+    Stored in the DB so it survives restarts; expired rows are deleted here.
     """
     try:
         payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
-        exp = float(payload.get("exp", 0))
-        denylist.add(token, exp)
     except InvalidTokenError:
-        pass  # Already invalid, nothing to revoke
+        return  # Already invalid, nothing to revoke
+
+    expires_at = datetime.fromtimestamp(payload["exp"], timezone.utc)
+    db.execute(
+        insert(RevokedToken)
+        .values(token_hash=hash_token(token), expires_at=expires_at)
+        .on_conflict_do_nothing(index_elements=[RevokedToken.token_hash])
+    )
+    db.execute(delete(RevokedToken).where(RevokedToken.expires_at < func.now()))
+    db.commit()
 
 
 # =============================================================================
