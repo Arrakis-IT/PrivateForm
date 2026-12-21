@@ -52,9 +52,10 @@ else
     echo "  → app_secret_key.txt already exists (not overwriting)."
 fi
 
-# 644: directory is 700 so only root can browse it, but Docker (root) mounts
-# the files inside the container — appuser needs read access inside the container.
-chmod 644 "${SECRETS_DIR}"/*.txt 2>/dev/null || true
+# Docker mounts the secrets keeping their host owner and mode. The app runs as
+# appuser (uid 999), so the files must belong to 999; 600 keeps everyone else out.
+chown 999:999 "${SECRETS_DIR}"/*.txt
+chmod 600 "${SECRETS_DIR}"/*.txt
 echo ""
 
 # ---------------------------------------------------------------
@@ -87,7 +88,8 @@ done
 if [[ $HCAPTCHA_KEYS -eq 0 ]]; then
     for secret in hcaptcha_site_key hcaptcha_secret_key; do
         : > "${SECRETS_DIR}/${secret}.txt"
-        chmod 644 "${SECRETS_DIR}/${secret}.txt"
+        chown 999:999 "${SECRETS_DIR}/${secret}.txt"
+        chmod 600 "${SECRETS_DIR}/${secret}.txt"
     done
     echo "  → hCaptcha disabled (OK for now)."
 elif [[ $HCAPTCHA_KEYS -eq 1 ]]; then
