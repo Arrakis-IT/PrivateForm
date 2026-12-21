@@ -66,7 +66,7 @@ COPY scripts/ ./scripts/
 
 # Create logs directory, non-root user, and set ownership
 RUN mkdir -p /app/logs && chmod 750 /app/logs \
-    && groupadd -r appuser && useradd -r -g appuser appuser \
+    && groupadd -r -g 999 appuser && useradd -r -u 999 -g appuser appuser \
     && chown -R appuser:appuser /app
 USER appuser
 
