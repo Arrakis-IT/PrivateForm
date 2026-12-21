@@ -1,7 +1,10 @@
 # PrivateForm - Python Dependencies
 # Generated from pyproject.toml for Docker build
 
-fastapi>=0.115.0,<1.0.0
+fastapi>=0.163.2,<1.0.0
+# Required by fastapi (no SDK or exporter installed: nothing is sent). <1.45.2 has DoS CVEs;
+# 1.46 needs fastapi >= 0.165.2
+opentelemetry-api>=1.45.2,<1.46.0
 starlette>=1.11.2,<2.0.0
 anyio>=4.14.2
 uvicorn[standard]>=0.34.0,<1.0.0
