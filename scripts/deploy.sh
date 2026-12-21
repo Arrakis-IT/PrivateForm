@@ -72,17 +72,28 @@ for secret in db_password brevo_api_key pdf_master_key; do
     fi
 done
 
-# hCaptcha is optional
+# hCaptcha is optional, but it needs both keys. The app treats an empty value as
+# disabled; the files must still exist because Docker mounts them.
+HCAPTCHA_KEYS=0
 for secret in hcaptcha_site_key hcaptcha_secret_key; do
-    if [[ ! -f "${SECRETS_DIR}/${secret}.txt" ]]; then
-        echo "  ℹ ${secret}.txt doesn't exist → hCaptcha disabled (OK for now)."
-        # Create with placeholder value so Docker doesn't fail
-        printf 'your_hcaptcha_site_key_here' > "${SECRETS_DIR}/${secret}.txt"
-        chmod 600 "${SECRETS_DIR}/${secret}.txt"
-    else
+    if [[ -s "${SECRETS_DIR}/${secret}.txt" ]]; then
         echo "  ✓ ${secret}.txt exists."
+        HCAPTCHA_KEYS=$((HCAPTCHA_KEYS + 1))
+    else
+        echo "  ℹ ${secret}.txt is missing or empty."
     fi
 done
+
+if [[ $HCAPTCHA_KEYS -eq 0 ]]; then
+    for secret in hcaptcha_site_key hcaptcha_secret_key; do
+        : > "${SECRETS_DIR}/${secret}.txt"
+        chmod 644 "${SECRETS_DIR}/${secret}.txt"
+    done
+    echo "  → hCaptcha disabled (OK for now)."
+elif [[ $HCAPTCHA_KEYS -eq 1 ]]; then
+    echo "  ⛔ STOP: hCaptcha needs both keys. Add the missing one, or remove both to disable it."
+    exit 1
+fi
 
 if [[ $MISSING -eq 1 ]]; then
     echo ""
