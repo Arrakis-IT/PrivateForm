@@ -6,7 +6,7 @@
 #   bash /opt/privateform/scripts/deploy.sh
 #
 # This script does NOT handle:
-#   - The mediform_user password (manual step 0)
+#   - The privateform_user password
 #   - Brevo credentials (manual step)
 #   - SSL certificate (manual step with certbot)
 #   - PNG logo (manual step)
@@ -22,21 +22,6 @@ SECRETS_DIR="${DEPLOY_DIR}/secrets"
 echo "$SEPARATOR"
 echo "  PrivateForm — Deploy"
 echo "$SEPARATOR"
-echo ""
-
-# ---------------------------------------------------------------
-# STEP 0: Remove old database (if exists)
-# ---------------------------------------------------------------
-echo "[STEP 0] Checking old database..."
-sudo -u postgres psql -c "SELECT 1 FROM pg_database WHERE datname = 'mediform_db_srv';" 2>/dev/null && {
-    echo "  → Database 'mediform_db_srv' found."
-    echo "  → Terminating active connections..."
-    sudo -u postgres psql -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'mediform_db_srv';"
-    echo "  → Deleting database..."
-    sudo -u postgres psql -c "DROP DATABASE IF EXISTS mediform_db_srv;"
-    echo "  ✓ Database deleted."
-} || echo "  → Database 'mediform_db_srv' not found (already deleted or never existed)."
-
 echo ""
 
 # ---------------------------------------------------------------
@@ -78,7 +63,7 @@ echo ""
 echo "[STEP 3] Verifying manual secrets..."
 MISSING=0
 
-for secret in db_password brevo_api_key; do
+for secret in db_password brevo_api_key pdf_master_key; do
     if [[ ! -f "${SECRETS_DIR}/${secret}.txt" ]]; then
         echo "  ⚠ MISSING: ${SECRETS_DIR}/${secret}.txt"
         MISSING=1
@@ -107,6 +92,12 @@ if [[ $MISSING -eq 1 ]]; then
     echo "       printf 'your_db_password' > ${SECRETS_DIR}/db_password.txt"
     echo "       printf 'your_brevo_api_key' > ${SECRETS_DIR}/brevo_api_key.txt"
     echo "       chmod 600 ${SECRETS_DIR}/*.txt"
+    if [[ ! -f "${SECRETS_DIR}/pdf_master_key.txt" ]]; then
+        echo ""
+        echo "  ⚠ pdf_master_key.txt: do NOT create a new key if there is already data."
+        echo "     Stored PDF passwords can only be decrypted with the original key."
+        echo "     Restore it from your backup."
+    fi
     exit 1
 fi
 
