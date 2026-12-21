@@ -1,0 +1,10 @@
+# Keeps the SHA-pinned GitHub Actions up to date. pip is not listed on
+# purpose: no scheduled version updates (security alerts work as before).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "ci"
