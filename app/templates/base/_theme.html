@@ -1,6 +1,6 @@
 {# Theme toggle and themed logo macros.
    theme_toggle(variant): "" (inline, e.g. in a nav bar), "corner" or "corner-header"
-   (top-right corner, on the light-theme gradient). #}
+   (top-right corner, on the patient form's gradient header band). #}
 {% macro theme_toggle(variant="") -%}
 <button type="button" data-theme-toggle aria-label="Mode sombre" aria-pressed="false"
         class="pf-theme-toggle{% if variant.startswith('corner') %} pf-theme-toggle--corner{% endif %}{% if variant == 'corner-header' %} pf-theme-toggle--on-header{% endif %}">

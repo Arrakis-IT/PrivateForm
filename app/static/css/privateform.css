@@ -50,58 +50,22 @@ input:focus, select:focus, textarea:focus {
     opacity: .5; cursor: not-allowed;
 }
 .ar-btn--primary:focus-visible, .ar-btn--outline:focus-visible, .ar-btn--danger:focus-visible,
-.pf-hero-btn:focus-visible, .pf-hero-btn-outline:focus-visible, .pf-theme-toggle:focus-visible {
+.pf-theme-toggle:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-/* ---------- Brand wordmark and gradients ---------- */
-/* "PrivateForm" wordmark and the 404 number. The brand gradient (aqua) is
-   below 4.5:1 on white, so light uses the header gradient (>= 5.5:1). */
-.pf-gradient-text {
-    background: linear-gradient(135deg, var(--header-start) 0%, var(--primary) 55%, var(--primary-end) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-[data-theme="dark"] .pf-gradient-text {
-    background: none;
-    -webkit-text-fill-color: var(--accent);
-    color: var(--accent);
-}
-
-/* Full-width hero/header surface: header gradient in light,
-   flat page background with a 3px accent line in dark (as .ar-header). */
-.pf-gradient {
-    background: linear-gradient(135deg, var(--header-start) 0%, var(--primary) 55%, var(--primary-end) 100%);
-}
-[data-theme="dark"] .pf-gradient {
+/* ---------- Hero surfaces ---------- */
+/* Full-page / hero surfaces (landing, legal pages): no gradient background.
+   Page background with a 3px accent line on top, same structure in both themes. */
+.pf-hero {
     background: var(--bg);
     border-top: 3px solid var(--accent);
 }
 
-/* Text on .pf-gradient / .ar-header */
-.pf-on-header { color: #ffffff; }
-.pf-on-header-muted { color: #ffffff; opacity: .9; }
-[data-theme="dark"] .pf-on-header { color: var(--text); }
-[data-theme="dark"] .pf-on-header-muted { color: var(--text-muted); opacity: 1; }
-
-/* Buttons on .pf-gradient (landing, legal pages) */
-.pf-hero-btn {
-    background: var(--surface);
-    color: var(--primary);
-    transition: box-shadow .2s, opacity .2s;
-}
-[data-theme="dark"] .pf-hero-btn { background: var(--primary); color: var(--on-primary); }
-.pf-hero-btn-outline {
-    border: 2px solid #ffffff;
-    color: #ffffff;
-    background: transparent;
-    transition: background-color .2s, color .2s;
-}
-.pf-hero-btn-outline:hover { background: rgba(255, 255, 255, .1); }
-[data-theme="dark"] .pf-hero-btn-outline { border-color: var(--accent); color: var(--link); }
-[data-theme="dark"] .pf-hero-btn-outline:hover { background: var(--accent-soft); color: var(--link-hover); }
+/* Error code (404): text in light (accent is 3.4:1 on bg), accent in dark. */
+.pf-error-code { color: var(--text); }
+[data-theme="dark"] .pf-error-code { color: var(--accent); }
 
 /* ---------- Logo per theme ---------- */
 /* Two <img>: .pf-logo-light (original) and .pf-logo-dark (on-dark version). */
