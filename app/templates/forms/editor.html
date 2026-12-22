@@ -1,27 +1,31 @@
 {% extends "base/layout.html" %}
+{% from "base/_theme.html" import theme_toggle, logo %}
 
 {% block title %}{% if is_new %}Nouveau formulaire{% else %}Éditer {{ form_name }}{% endif %} — PrivateForm{% endblock %}
 
+{% block theme_toggle %}{# in the nav bar #}{% endblock %}
+
 {% block nav %}
-<nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+<nav class="bg-surface shadow-sm border-b border-border sticky top-0 z-50">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-3">
             <!-- Back button with unsaved check -->
-            <button id="btn-nav-back" class="text-gray-400 hover:text-gray-600 transition-colors flex items-center gap-1 text-sm">
+            <button id="btn-nav-back" class="text-text-muted hover:text-text transition-colors flex items-center gap-1 text-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
                 Retour
             </button>
-            <span class="text-gray-200">|</span>
+            <span class="text-border-strong" aria-hidden="true">|</span>
             <a href="/doctor/home" class="flex items-center gap-1.5">
-                <img src="/static/img/logo.png" alt="PrivateForm" class="h-7">
+                {{ logo("h-7") }}
                 <span class="font-semibold pf-gradient-text">PrivateForm</span>
             </a>
         </div>
         <div class="flex items-center gap-2">
-            <button id="btn-save-nav" class="btn-outline px-4 py-1.5 rounded-lg font-medium text-sm">Enregistrer</button>
-            <button id="btn-save-return-nav" class="btn-primary px-4 py-1.5 rounded-lg font-medium text-sm">Enregistrer et retourner</button>
+            {{ theme_toggle() }}
+            <button id="btn-save-nav" class="ar-btn--outline px-4 py-1.5 rounded-lg font-medium text-sm">Enregistrer</button>
+            <button id="btn-save-return-nav" class="ar-btn--primary px-4 py-1.5 rounded-lg font-medium text-sm">Enregistrer et retourner</button>
         </div>
     </div>
 </nav>
@@ -31,17 +35,17 @@
 <div class="page-content max-w-2xl mx-auto px-4 py-8" id="editor-container">
 
     <!-- Form name (always visible) -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6">
-        <label for="form-name-input" class="block text-sm font-semibold text-gray-700 mb-2">Nom du formulaire <span class="text-red-500">*</span></label>
+    <div class="bg-surface rounded-xl shadow-sm border border-border p-5 mb-6">
+        <label for="form-name-input" class="block text-sm font-semibold text-text-label mb-2">Nom du formulaire <span class="text-danger">*</span></label>
         <input type="text" id="form-name-input"
                value="{{ form_name }}"
                maxlength="100"
                placeholder="Ex : Consultation initiale"
-               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500"
+               class="w-full border border-border-strong rounded-lg px-3 py-2 text-sm focus:border-accent"
                >
         <div class="flex justify-between mt-1">
-            <span id="name-error" class="text-red-500 text-xs hidden">{{ errors.name or '' }}</span>
-            <span class="char-counter text-xs text-gray-400" id="name-counter">{{ form_name|length }}/100</span>
+            <span id="name-error" class="text-danger text-xs hidden">{{ errors.name or '' }}</span>
+            <span class="char-counter text-xs text-text-muted" id="name-counter">{{ form_name|length }}/100</span>
         </div>
         {% if errors.name %}
         <script nonce="{{ request.state.csp_nonce }}">document.getElementById("name-error").classList.remove("hidden");</script>
@@ -51,7 +55,7 @@
     <!-- Questions list -->
     <div id="questions-list" class="space-y-4 mb-6">
         {% for q in questions %}
-        <div class="question-card bg-white rounded-xl shadow-sm border border-gray-200 p-5"
+        <div class="question-card bg-surface rounded-xl shadow-sm border border-border p-5"
              data-index="{{ loop.index0 }}"
              data-id="{{ q.id or '' }}"
              data-type="{{ q.question_type }}"
@@ -59,15 +63,15 @@
 
             <!-- Question header: number + controls -->
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Question {{ loop.index }}</span>
+                <span class="text-xs font-semibold text-text-muted uppercase tracking-wide">Question {{ loop.index }}</span>
                 <div class="flex items-center gap-1">
-                    <button data-action="move-up" class="text-gray-300 hover:text-blue-500 p-1" title="Monter">
+                    <button data-action="move-up" class="text-text-muted hover:text-link p-1" title="Monter">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
                     </button>
-                    <button data-action="move-down" class="text-gray-300 hover:text-blue-500 p-1" title="Descendre">
+                    <button data-action="move-down" class="text-text-muted hover:text-link p-1" title="Descendre">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     </button>
-                    <button data-action="delete-question" class="text-gray-300 hover:text-red-500 p-1 ml-1" title="Supprimer">
+                    <button data-action="delete-question" class="text-text-muted hover:text-danger p-1 ml-1" title="Supprimer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -75,25 +79,25 @@
 
             <!-- Question text -->
             <div class="mb-3">
-                <label for="q{{ loop.index0 }}-text" class="block text-xs text-gray-500 mb-1">Texte de la question</label>
-                <textarea id="q{{ loop.index0 }}-text" class="q-text w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 resize-none"
+                <label for="q{{ loop.index0 }}-text" class="block text-xs text-text-muted mb-1">Texte de la question</label>
+                <textarea id="q{{ loop.index0 }}-text" class="q-text w-full border border-border-strong rounded-lg px-3 py-2 text-sm focus:border-accent resize-none"
                           rows="2" maxlength="500" placeholder="Texte de la question"
                           >{{ q.text }}</textarea>
                 <div class="flex justify-between mt-1">
                     {% if question_errors[loop.index0] and 'text' in question_errors[loop.index0] %}
-                    <span class="text-red-500 text-xs">{{ question_errors[loop.index0].text }}</span>
+                    <span class="text-danger text-xs">{{ question_errors[loop.index0].text }}</span>
                     {% else %}
                     <span></span>
                     {% endif %}
-                    <span class="char-counter text-xs text-gray-400">{{ q.text|length }}/500</span>
+                    <span class="char-counter text-xs text-text-muted">{{ q.text|length }}/500</span>
                 </div>
             </div>
 
             <!-- Type selector + required toggle -->
             <div class="flex items-center gap-4 mb-3">
                 <div class="flex-1">
-                    <label for="q{{ loop.index0 }}-type" class="block text-xs text-gray-500 mb-1">Type de réponse</label>
-                    <select id="q{{ loop.index0 }}-type" class="q-type w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:border-blue-500"
+                    <label for="q{{ loop.index0 }}-type" class="block text-xs text-text-muted mb-1">Type de réponse</label>
+                    <select id="q{{ loop.index0 }}-type" class="q-type w-full border border-border-strong rounded-lg px-3 py-1.5 text-sm bg-surface focus:border-accent"
                             >
                         <option value="text" {% if q.question_type == 'text' %}selected{% endif %}>Texte</option>
                         <option value="text_long" {% if q.question_type == 'text_long' %}selected{% endif %}>Texte long</option>
@@ -109,7 +113,7 @@
                     </select>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs text-gray-500">Obligatoire</span>
+                    <span class="text-xs text-text-muted">Obligatoire</span>
                     <label class="toggle-switch" aria-label="Obligatoire">
                         <input type="checkbox" class="q-required" {% if q.is_required %}checked{% endif %}>
                         <span class="toggle-slider"></span>
@@ -119,37 +123,37 @@
 
             <!-- Conditional fields -->
             <div class="q-options-block{% if q.question_type not in ['select', 'multiselect'] %} hidden{% endif %}">
-                <label for="q{{ loop.index0 }}-options" class="block text-xs text-gray-500 mb-1">Options (une par ligne, min 2, max 10)</label>
-                <textarea id="q{{ loop.index0 }}-options" class="q-options w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 resize-none"
+                <label for="q{{ loop.index0 }}-options" class="block text-xs text-text-muted mb-1">Options (une par ligne, min 2, max 10)</label>
+                <textarea id="q{{ loop.index0 }}-options" class="q-options w-full border border-border-strong rounded-lg px-3 py-2 text-sm focus:border-accent resize-none"
                           rows="3" placeholder="Option 1&#10;Option 2&#10;Option 3"
                           >{% if q.options %}{{ q.options | join('\n') }}{% endif %}</textarea>
                 {% if question_errors[loop.index0] and 'options' in question_errors[loop.index0] %}
-                <p class="text-red-500 text-xs mt-1">{{ question_errors[loop.index0].options }}</p>
+                <p class="text-danger text-xs mt-1">{{ question_errors[loop.index0].options }}</p>
                 {% endif %}
             </div>
 
             <div class="q-number-block{% if q.question_type != 'number' %} hidden{% endif %}">
                 <label class="flex items-center gap-2">
                     <input type="checkbox" class="q-decimals" {% if q.allow_decimals %}checked{% endif %}>
-                    <span class="text-xs text-gray-500">Permettre les décimales</span>
+                    <span class="text-xs text-text-muted">Permettre les décimales</span>
                 </label>
             </div>
 
             <div class="q-scale-block{% if q.question_type != 'scale' %} hidden{% endif %}">
                 <div class="flex gap-4">
                     <div class="flex-1">
-                        <label for="q{{ loop.index0 }}-scale1" class="block text-xs text-gray-500 mb-1">Étiquette pour 1 <span class="text-red-500">*</span></label>
-                        <input type="text" id="q{{ loop.index0 }}-scale1" class="q-scale-1 w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:border-blue-500"
+                        <label for="q{{ loop.index0 }}-scale1" class="block text-xs text-text-muted mb-1">Étiquette pour 1 <span class="text-danger">*</span></label>
+                        <input type="text" id="q{{ loop.index0 }}-scale1" class="q-scale-1 w-full border border-border-strong rounded-lg px-3 py-1.5 text-sm focus:border-accent"
                                maxlength="30" value="{{ q.scale_label_1 or '' }}">
                     </div>
                     <div class="flex-1">
-                        <label for="q{{ loop.index0 }}-scale10" class="block text-xs text-gray-500 mb-1">Étiquette pour 10 <span class="text-red-500">*</span></label>
-                        <input type="text" id="q{{ loop.index0 }}-scale10" class="q-scale-10 w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:border-blue-500"
+                        <label for="q{{ loop.index0 }}-scale10" class="block text-xs text-text-muted mb-1">Étiquette pour 10 <span class="text-danger">*</span></label>
+                        <input type="text" id="q{{ loop.index0 }}-scale10" class="q-scale-10 w-full border border-border-strong rounded-lg px-3 py-1.5 text-sm focus:border-accent"
                                maxlength="30" value="{{ q.scale_label_10 or '' }}">
                     </div>
                 </div>
                 {% if question_errors[loop.index0] and 'scale' in question_errors[loop.index0] %}
-                <p class="text-red-500 text-xs mt-1">{{ question_errors[loop.index0].scale }}</p>
+                <p class="text-danger text-xs mt-1">{{ question_errors[loop.index0].scale }}</p>
                 {% endif %}
             </div>
         </div>
@@ -158,30 +162,30 @@
 
     <!-- General / question errors banner -->
     {% if errors.general %}
-    <div class="bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg px-4 py-3 mb-4">
+    <div class="bg-danger-bg border border-danger-border text-danger text-sm rounded-lg px-4 py-3 mb-4">
         {{ errors.general }}
     </div>
     {% endif %}
 
     <!-- Add question panel -->
-    <div id="add-question-panel" class="bg-white rounded-xl shadow-sm border border-gray-200 border-dashed p-5{% if questions|length >= max_questions|int %} hidden{% endif %}">
-        <h3 class="text-sm font-semibold text-gray-600 mb-4">+ Ajouter une nouvelle question</h3>
+    <div id="add-question-panel" class="bg-surface rounded-xl shadow-sm border border-border border-dashed p-5{% if questions|length >= max_questions|int %} hidden{% endif %}">
+        <h3 class="text-sm font-semibold text-text-muted mb-4">+ Ajouter une nouvelle question</h3>
 
         <div class="space-y-3">
             <div>
-                <label for="new-q-text" class="block text-xs text-gray-500 mb-1">Question <span class="text-red-500">*</span></label>
-                <textarea id="new-q-text" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 resize-none"
+                <label for="new-q-text" class="block text-xs text-text-muted mb-1">Question <span class="text-danger">*</span></label>
+                <textarea id="new-q-text" class="w-full border border-border-strong rounded-lg px-3 py-2 text-sm focus:border-accent resize-none"
                           rows="2" maxlength="500" placeholder="Texte de la question"
                           ></textarea>
                 <div class="flex justify-end mt-1">
-                    <span class="char-counter text-xs text-gray-400">0/500</span>
+                    <span class="char-counter text-xs text-text-muted">0/500</span>
                 </div>
             </div>
 
             <div class="flex gap-4 flex-wrap">
                 <div class="flex-1 new-q-type-col">
-                    <label for="new-q-type" class="block text-xs text-gray-500 mb-1">Type de réponse</label>
-                    <select id="new-q-type" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:border-blue-500"
+                    <label for="new-q-type" class="block text-xs text-text-muted mb-1">Type de réponse</label>
+                    <select id="new-q-type" class="w-full border border-border-strong rounded-lg px-3 py-1.5 text-sm bg-surface focus:border-accent"
                             >
                         <option value="text">Texte</option>
                         <option value="text_long">Texte long</option>
@@ -197,7 +201,7 @@
                     </select>
                 </div>
                 <div class="flex items-end gap-2">
-                    <span class="text-xs text-gray-500">Obligatoire</span>
+                    <span class="text-xs text-text-muted">Obligatoire</span>
                     <label class="toggle-switch" aria-label="Obligatoire">
                         <input type="checkbox" id="new-q-required" checked>
                         <span class="toggle-slider"></span>
@@ -207,8 +211,8 @@
 
             <!-- Conditional: options -->
             <div id="new-options-block" class="hidden">
-                <span class="block text-xs text-gray-500 mb-1">Options (une par ligne)</span>
-                <textarea id="new-q-options" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 resize-none"
+                <span class="block text-xs text-text-muted mb-1">Options (une par ligne)</span>
+                <textarea id="new-q-options" class="w-full border border-border-strong rounded-lg px-3 py-2 text-sm focus:border-accent resize-none"
                           rows="3" aria-label="Options (une par ligne)" placeholder="Option 1&#10;Option 2"></textarea>
             </div>
 
@@ -216,7 +220,7 @@
             <div id="new-number-block" class="hidden">
                 <label class="flex items-center gap-2">
                     <input type="checkbox" id="new-q-decimals">
-                    <span class="text-xs text-gray-500">Permettre les décimales</span>
+                    <span class="text-xs text-text-muted">Permettre les décimales</span>
                 </label>
             </div>
 
@@ -224,29 +228,29 @@
             <div id="new-scale-block" class="hidden">
                 <div class="flex gap-4">
                     <div class="flex-1">
-                        <label for="new-scale-1" class="block text-xs text-gray-500 mb-1">Étiquette pour 1 <span class="text-red-500">*</span></label>
-                        <input type="text" id="new-scale-1" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" maxlength="30">
+                        <label for="new-scale-1" class="block text-xs text-text-muted mb-1">Étiquette pour 1 <span class="text-danger">*</span></label>
+                        <input type="text" id="new-scale-1" class="w-full border border-border-strong rounded-lg px-3 py-1.5 text-sm" maxlength="30">
                     </div>
                     <div class="flex-1">
-                        <label for="new-scale-10" class="block text-xs text-gray-500 mb-1">Étiquette pour 10 <span class="text-red-500">*</span></label>
-                        <input type="text" id="new-scale-10" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" maxlength="30">
+                        <label for="new-scale-10" class="block text-xs text-text-muted mb-1">Étiquette pour 10 <span class="text-danger">*</span></label>
+                        <input type="text" id="new-scale-10" class="w-full border border-border-strong rounded-lg px-3 py-1.5 text-sm" maxlength="30">
                     </div>
                 </div>
             </div>
 
-            <button id="btn-add-question" class="btn-outline px-5 py-2 rounded-lg font-medium text-sm w-full">
+            <button id="btn-add-question" class="ar-btn--outline px-5 py-2 rounded-lg font-medium text-sm w-full">
                 + Ajouter
             </button>
         </div>
     </div>
-    <div id="question-limit-banner" class="bg-yellow-50 border border-yellow-200 text-yellow-700 text-sm rounded-lg px-4 py-3 text-center{% if questions|length < max_questions|int %} hidden{% endif %}">
+    <div id="question-limit-banner" class="bg-warning-bg border border-warning text-warning text-sm rounded-lg px-4 py-3 text-center{% if questions|length < max_questions|int %} hidden{% endif %}">
         Limite atteinte : {{ max_questions }} questions maximum par formulaire. Supprimez une question pour en créer une nouvelle, ou contactez-nous à privateform@arrakis.lu pour augmenter votre limite.
     </div>
 
     <!-- Bottom save buttons (centered) -->
     <div class="flex justify-center gap-3 mt-8">
-        <button id="btn-save-bottom" class="btn-outline px-6 py-2.5 rounded-lg font-medium text-sm">Enregistrer</button>
-        <button id="btn-save-return-bottom" class="btn-primary px-6 py-2.5 rounded-lg font-medium text-sm">Enregistrer et retourner</button>
+        <button id="btn-save-bottom" class="ar-btn--outline px-6 py-2.5 rounded-lg font-medium text-sm">Enregistrer</button>
+        <button id="btn-save-return-bottom" class="ar-btn--primary px-6 py-2.5 rounded-lg font-medium text-sm">Enregistrer et retourner</button>
     </div>
 </div>
 {% endblock %}
@@ -379,7 +383,7 @@ function addQuestion() {
 
     // Build card HTML
     const card = document.createElement("div");
-    card.className = "question-card bg-white rounded-xl shadow-sm border border-gray-200 p-5";
+    card.className = "question-card bg-surface rounded-xl shadow-sm border border-border p-5";
     card.dataset.index = currentCount;
     card.dataset.id    = "";
     card.dataset.type  = type;
@@ -387,29 +391,29 @@ function addQuestion() {
 
     card.innerHTML = `
         <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Question ${currentCount + 1}</span>
+            <span class="text-xs font-semibold text-text-muted uppercase tracking-wide">Question ${currentCount + 1}</span>
             <div class="flex items-center gap-1">
-                <button data-action="move-up" class="text-gray-300 hover:text-blue-500 p-1">
+                <button data-action="move-up" class="text-text-muted hover:text-link p-1">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
                 </button>
-                <button data-action="move-down" class="text-gray-300 hover:text-blue-500 p-1">
+                <button data-action="move-down" class="text-text-muted hover:text-link p-1">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <button data-action="delete-question" class="text-gray-300 hover:text-red-500 p-1 ml-1">
+                <button data-action="delete-question" class="text-text-muted hover:text-danger p-1 ml-1">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
         </div>
         <div class="mb-3">
-            <label for="q${currentCount}-text" class="block text-xs text-gray-500 mb-1">Texte de la question</label>
-            <textarea id="q${currentCount}-text" class="q-text w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 resize-none"
+            <label for="q${currentCount}-text" class="block text-xs text-text-muted mb-1">Texte de la question</label>
+            <textarea id="q${currentCount}-text" class="q-text w-full border border-border-strong rounded-lg px-3 py-2 text-sm focus:border-accent resize-none"
                       rows="2" maxlength="500">${escapeHtml(text)}</textarea>
-            <div class="flex justify-end mt-1"><span class="char-counter text-xs text-gray-400">${text.length}/500</span></div>
+            <div class="flex justify-end mt-1"><span class="char-counter text-xs text-text-muted">${text.length}/500</span></div>
         </div>
         <div class="flex items-center gap-4 mb-3">
             <div class="flex-1">
-                <span class="block text-xs text-gray-500 mb-1">Type de réponse</span>
-                <select class="q-type w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:border-blue-500" aria-label="Type de réponse">
+                <span class="block text-xs text-text-muted mb-1">Type de réponse</span>
+                <select class="q-type w-full border border-border-strong rounded-lg px-3 py-1.5 text-sm bg-surface focus:border-accent" aria-label="Type de réponse">
                     <option value="text" ${type==='text'?'selected':''}>Texte</option>
                     <option value="text_long" ${type==='text_long'?'selected':''}>Texte long</option>
                     <option value="yes_no" ${type==='yes_no'?'selected':''}>Oui / Non</option>
@@ -424,21 +428,21 @@ function addQuestion() {
                 </select>
             </div>
             <div class="flex items-end gap-2">
-                <span class="text-xs text-gray-500">Obligatoire</span>
+                <span class="text-xs text-text-muted">Obligatoire</span>
                 <label class="toggle-switch" aria-label="Obligatoire"><input type="checkbox" class="q-required" ${required?'checked':''}><span class="toggle-slider"></span></label>
             </div>
         </div>
         <div class="q-options-block ${(type==='select'||type==='multiselect')?'':'hidden'}">
-            <span class="block text-xs text-gray-500 mb-1">Options (une par ligne)</span>
-            <textarea class="q-options w-full border border-gray-300 rounded-lg px-3 py-2 text-sm resize-none" rows="3" aria-label="Options (une par ligne)">${escapeHtml(document.getElementById('new-q-options').value)}</textarea>
+            <span class="block text-xs text-text-muted mb-1">Options (une par ligne)</span>
+            <textarea class="q-options w-full border border-border-strong rounded-lg px-3 py-2 text-sm resize-none" rows="3" aria-label="Options (une par ligne)">${escapeHtml(document.getElementById('new-q-options').value)}</textarea>
         </div>
         <div class="q-number-block ${type==='number'?'':'hidden'}">
-            <label class="flex items-center gap-2"><input type="checkbox" class="q-decimals" ${document.getElementById('new-q-decimals').checked?'checked':''}><span class="text-xs text-gray-500">Permettre les décimales</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" class="q-decimals" ${document.getElementById('new-q-decimals').checked?'checked':''}><span class="text-xs text-text-muted">Permettre les décimales</span></label>
         </div>
         <div class="q-scale-block ${type==='scale'?'':'hidden'}">
             <div class="flex gap-4">
-                <div class="flex-1"><span class="block text-xs text-gray-500 mb-1">Étiquette pour 1 *</span><input type="text" class="q-scale-1 w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" aria-label="Étiquette pour 1" maxlength="30" value="${escapeHtml(document.getElementById('new-scale-1').value)}"></div>
-                <div class="flex-1"><span class="block text-xs text-gray-500 mb-1">Étiquette pour 10 *</span><input type="text" class="q-scale-10 w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" aria-label="Étiquette pour 10" maxlength="30" value="${escapeHtml(document.getElementById('new-scale-10').value)}"></div>
+                <div class="flex-1"><span class="block text-xs text-text-muted mb-1">Étiquette pour 1 *</span><input type="text" class="q-scale-1 w-full border border-border-strong rounded-lg px-3 py-1.5 text-sm" aria-label="Étiquette pour 1" maxlength="30" value="${escapeHtml(document.getElementById('new-scale-1').value)}"></div>
+                <div class="flex-1"><span class="block text-xs text-text-muted mb-1">Étiquette pour 10 *</span><input type="text" class="q-scale-10 w-full border border-border-strong rounded-lg px-3 py-1.5 text-sm" aria-label="Étiquette pour 10" maxlength="30" value="${escapeHtml(document.getElementById('new-scale-10').value)}"></div>
             </div>
         </div>
     `;

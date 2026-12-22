@@ -1,0 +1,20 @@
+{# Theme toggle and themed logo macros.
+   theme_toggle(variant): "" (inline, e.g. in a nav bar), "corner" or "corner-header"
+   (top-right corner, on the light-theme gradient). #}
+{% macro theme_toggle(variant="") -%}
+<button type="button" data-theme-toggle aria-label="Mode sombre" aria-pressed="false"
+        class="pf-theme-toggle{% if variant.startswith('corner') %} pf-theme-toggle--corner{% endif %}{% if variant == 'corner-header' %} pf-theme-toggle--on-header{% endif %}">
+    <svg class="pf-icon-moon" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+    <svg class="pf-icon-sun" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+    </svg>
+</button>
+{%- endmacro %}
+
+{# Logo: original on light backgrounds, on-dark version in the dark theme. #}
+{% macro logo(cls, alt="PrivateForm") -%}
+<img src="/static/img/logo.png" alt="{{ alt }}" class="pf-logo-light {{ cls }}"><img src="/static/img/arrakis-logo-on-dark.png" alt="{{ alt }}" class="pf-logo-dark {{ cls }}">
+{%- endmacro %}

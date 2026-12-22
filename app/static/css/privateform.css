@@ -1,0 +1,156 @@
+/* =============================================================================
+   PrivateForm — shared styles on top of the Arrakis design system.
+   Load after tokens.css, bundle.css and tailwind.min.css.
+   Every colour comes from tokens.css (var(--token)); no fixed colours here
+   except pure white text on the light-theme gradients, as in bundle.css.
+   ============================================================================= */
+
+/* ---------- Theme ---------- */
+:root, [data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+/* Headings and the landing title use Lexend; everything else Inter */
+h1, h2 { font-family: var(--font-display); }
+
+a.pf-link, .pf-link { color: var(--link); }
+a.pf-link:hover, .pf-link:hover { color: var(--link-hover); }
+
+/* ---------- Form fields ---------- */
+/* Minimum 16px (iOS zooms on focus below that); beats Tailwind's text-sm */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    font-size: 16px !important;
+}
+input, select, textarea {
+    background-color: var(--surface);
+    color: var(--text);
+}
+input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 1; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* ---------- Buttons ---------- */
+/* .ar-btn--primary / --outline / --danger come from bundle.css. Here the bits
+   they get from .ar-btn, for buttons that keep their Tailwind sizing. */
+.ar-btn--primary, .ar-btn--outline, .ar-btn--danger {
+    transition: opacity .2s, background-color .2s, border-color .2s, color .2s;
+    cursor: pointer;
+}
+.ar-btn--primary:disabled, .ar-btn--outline:disabled, .ar-btn--danger:disabled {
+    opacity: .5; cursor: not-allowed;
+}
+.ar-btn--primary:focus-visible, .ar-btn--outline:focus-visible, .ar-btn--danger:focus-visible,
+.pf-hero-btn:focus-visible, .pf-hero-btn-outline:focus-visible, .pf-theme-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* ---------- Brand wordmark and gradients ---------- */
+/* "PrivateForm" wordmark and the 404 number. The brand gradient (aqua) is
+   below 4.5:1 on white, so light uses the header gradient (>= 5.5:1). */
+.pf-gradient-text {
+    background: linear-gradient(135deg, var(--header-start) 0%, var(--primary) 55%, var(--primary-end) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+[data-theme="dark"] .pf-gradient-text {
+    background: none;
+    -webkit-text-fill-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Full-width hero/header surface: header gradient in light,
+   flat page background with a 3px accent line in dark (as .ar-header). */
+.pf-gradient {
+    background: linear-gradient(135deg, var(--header-start) 0%, var(--primary) 55%, var(--primary-end) 100%);
+}
+[data-theme="dark"] .pf-gradient {
+    background: var(--bg);
+    border-top: 3px solid var(--accent);
+}
+
+/* Text on .pf-gradient / .ar-header */
+.pf-on-header { color: #ffffff; }
+.pf-on-header-muted { color: #ffffff; opacity: .9; }
+[data-theme="dark"] .pf-on-header { color: var(--text); }
+[data-theme="dark"] .pf-on-header-muted { color: var(--text-muted); opacity: 1; }
+
+/* Buttons on .pf-gradient (landing, legal pages) */
+.pf-hero-btn {
+    background: var(--surface);
+    color: var(--primary);
+    transition: box-shadow .2s, opacity .2s;
+}
+[data-theme="dark"] .pf-hero-btn { background: var(--primary); color: var(--on-primary); }
+.pf-hero-btn-outline {
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    background: transparent;
+    transition: background-color .2s, color .2s;
+}
+.pf-hero-btn-outline:hover { background: rgba(255, 255, 255, .1); }
+[data-theme="dark"] .pf-hero-btn-outline { border-color: var(--accent); color: var(--link); }
+[data-theme="dark"] .pf-hero-btn-outline:hover { background: var(--accent-soft); color: var(--link-hover); }
+
+/* ---------- Logo per theme ---------- */
+/* Two <img>: .pf-logo-light (original) and .pf-logo-dark (on-dark version). */
+:root:not([data-theme="dark"]) .pf-logo-dark { display: none; }
+[data-theme="dark"] .pf-logo-light { display: none; }
+
+/* ---------- Theme toggle ---------- */
+.pf-theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+.pf-theme-toggle:hover { background: var(--surface-muted); color: var(--text); }
+.pf-theme-toggle svg { width: 20px; height: 20px; }
+.pf-theme-toggle .pf-icon-sun { display: none; }
+[data-theme="dark"] .pf-theme-toggle .pf-icon-sun { display: block; }
+[data-theme="dark"] .pf-theme-toggle .pf-icon-moon { display: none; }
+
+/* Corner placement (pages without a doctor nav bar) */
+.pf-theme-toggle--corner {
+    position: absolute; top: 12px; right: 12px; z-index: 50;
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: var(--shadow-card);
+}
+.pf-theme-toggle--corner:hover { background: var(--surface-muted); }
+
+/* On the light-theme gradient: white icon, translucent white fill */
+.pf-theme-toggle--on-header {
+    background: rgba(255, 255, 255, .12);
+    border-color: rgba(255, 255, 255, .5);
+    color: #ffffff;
+    box-shadow: none;
+}
+.pf-theme-toggle--on-header:hover { background: rgba(255, 255, 255, .22); color: #ffffff; }
+[data-theme="dark"] .pf-theme-toggle--on-header {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text-muted);
+}
+[data-theme="dark"] .pf-theme-toggle--on-header:hover { background: var(--surface-muted); color: var(--text); }
+
+/* ---------- Scrollbar (webkit) ---------- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface-muted); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }

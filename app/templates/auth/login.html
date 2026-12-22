@@ -1,52 +1,53 @@
 {% extends "base/layout.html" %}
+{% from "base/_theme.html" import theme_toggle, logo %}
 
 {% block title %}Se connecter — PrivateForm{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-gray-50 flex items-center justify-center py-10 px-4">
+<div class="min-h-screen bg-bg flex items-center justify-center py-10 px-4">
     <div class="w-full max-w-md">
 
         <!-- Header -->
         <div class="text-center mb-8">
-            <img src="/static/img/logo.png" alt="PrivateForm" class="h-14 mx-auto mb-3">
-            <h1 class="text-2xl font-bold text-gray-800">Se connecter</h1>
-            <p class="text-gray-500 text-sm mt-1">Pas de compte ? <a href="/register" class="text-blue-600 hover:underline">S'inscrire</a></p>
+            {{ logo("h-14 mx-auto mb-3") }}
+            <h1 class="text-2xl font-bold text-text">Se connecter</h1>
+            <p class="text-text-muted text-sm mt-1">Pas de compte ? <a href="/register" class="text-link hover:underline">S'inscrire</a></p>
         </div>
 
         <!-- Form -->
-        <form method="POST" action="/login" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-5">
+        <form method="POST" action="/login" class="bg-surface rounded-xl shadow-sm border border-border p-6 space-y-5">
 
             <!-- Email -->
             <div>
-                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <label for="email" class="block text-sm font-medium text-text-label mb-1">Email</label>
                 <input type="email" id="email" name="email" value="{{ form_data.email or '' }}" required autofocus
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500">
+                       class="w-full border border-border-strong rounded-lg px-3 py-2 text-sm focus:border-accent">
             </div>
 
             <!-- Mot de passe -->
             <div>
-                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+                <label for="password" class="block text-sm font-medium text-text-label mb-1">Mot de passe</label>
                 <input type="password" id="password" name="password" required
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500">
+                       class="w-full border border-border-strong rounded-lg px-3 py-2 text-sm focus:border-accent">
             </div>
 
             <!-- Error message (generic) -->
             {% if errors.general %}
-            <div class="bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg px-4 py-3">
+            <div class="bg-danger-bg border border-danger-border text-danger text-sm rounded-lg px-4 py-3">
                 {{ errors.general }}
                 {% if unverified %}
-                <a href="/resend-verification" class="font-medium hover:underline text-blue-600">Renvoyer l'email de vérification</a>
+                <a href="/resend-verification" class="font-medium hover:underline text-link">Renvoyer l'email de vérification</a>
                 {% endif %}
             </div>
             {% endif %}
 
             <!-- Recovery link -->
             <div class="text-right -mt-2">
-                <a href="/forgot-password" class="text-blue-600 text-sm hover:underline">Mot de passe oublié ?</a>
+                <a href="/forgot-password" class="text-link text-sm hover:underline">Mot de passe oublié ?</a>
             </div>
 
             <!-- Submit -->
-            <button type="submit" class="btn-primary w-full py-2.5 rounded-lg font-semibold text-sm">
+            <button type="submit" class="ar-btn--primary w-full py-2.5 rounded-lg font-semibold text-sm">
                 Se connecter
             </button>
         </form>

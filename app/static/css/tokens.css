@@ -1,0 +1,204 @@
+/* Arrakis IT Services — generated from tokens.json */
+:root, [data-theme="light"] {
+  --bg: #f9fafb; /* Fondo de página. Claro: gray-50 de PrivateForm. Oscuro: casi negro. */
+  --surface: #ffffff; /* Tarjetas, formularios, cabeceras de app en oscuro, fondo de campos. */
+  --surface-muted: #f3f4f6; /* Avisos neutros (aviso de privacidad), filas alternas, chips. */
+  --border: #e5e7eb; /* Borde de tarjetas y separadores. Decorativo: no necesita 3:1. */
+  --border-strong: #8b929d; /* Borde de campos de formulario, casillas y botones de elección sin seleccionar. 3:1 sobre blanco en claro. */
+  --text: #1f2937; /* Texto principal y títulos sobre bg o surface. */
+  --text-label: #374151; /* Etiquetas de campos y de preguntas. */
+  --text-muted: #6b7280; /* Texto secundario, ayudas, contadores, placeholders. Pasa 4,5:1 sobre bg y surface en los dos temas. */
+  --link: #2563eb; /* Enlaces de texto sobre bg o surface. */
+  --link-hover: #1d4ed8; /* Enlace al pasar el ratón. */
+  --accent: #4b8fdb; /* Foco y selección: borde del campo con foco, borde de la opción elegida, interruptores, spinner. Claro: no lleva texto encima (3,4:1 con blanco); los rellenos con texto usan primary. */
+  --accent-soft: #eff6ff; /* Fondo de una opción elegida o de un chip informativo. */
+  --focus-ring: rgba(75,143,219,0.25); /* Halo de 3px alrededor del elemento con foco, junto al borde accent. */
+  --primary: #1d4ed8; /* Botón principal y opción elegida de la escala. Claro: degradado #1d4ed8 → #4338ca (el del formulario paciente). Oscuro: relleno plano. */
+  --primary-end: #4338ca; /* Final del degradado del botón principal. En oscuro igual que primary, así el botón es plano. */
+  --on-primary: #ffffff; /* Texto sobre primary. Claro: blanco, 6,7–7,9:1. Oscuro: casi negro, 7,2:1. */
+  --danger: #b91c1c; /* Texto y bordes de error, asterisco de obligatorio, relleno del botón Supprimer (texto blanco 6,5:1 en claro). */
+  --danger-bg: #fef2f2; /* Fondo de alertas de error. */
+  --danger-border: #fecaca; /* Borde de alertas de error. */
+  --success: #15803d; /* Confirmaciones: texto en alertas y fondo del toast de éxito (texto blanco 5,0:1 en claro). */
+  --success-bg: #f0fdf4; /* Fondo de alertas de éxito. */
+  --warning: #b45309; /* Avisos: texto en alertas y fondo del toast de aviso (texto blanco 5,0:1 en claro). */
+  --warning-bg: #fffbeb; /* Fondo de alertas de aviso. */
+  --info: #2563eb; /* Toast y alertas informativas. */
+  --brand-aqua: #5fd4c4; /* Degradado de marca de PrivateForm, parada 1 (portada, cabecera del formulario paciente en claro). Igual en los dos temas. */
+  --brand-blue: #4b8fdb; /* Degradado de marca, parada 2. */
+  --brand-indigo: #6b7fdb; /* Degradado de marca, parada 3. */
+  --header-start: #0f766e; /* Inicio del degradado de la cabecera en claro (#0f766e → primary → primary-end), con texto blanco 5,5:1. En oscuro la cabecera es plana (surface). */
+  --highlight-violet: #5212f5; /* Detalle de marca (los puntos del logo): pequeños puntos o adornos, nunca texto. */
+  --logo-green: #08f7b4; /* Solo el logo: inicio del degradado de la A. No usar en la interfaz. */
+  --logo-blue: #3d54e2; /* Solo el logo: zona central del degradado. */
+  --logo-violet: #5212f5; /* Solo el logo: final del degradado y puntos. */
+  --logo-ink: #0c0c0c; /* Solo el logo: letras y sombra de la A. */
+  --shadow-card: 0 1px 2px 0 rgba(0,0,0,0.05); /* Tarjetas y formularios (shadow-sm de PrivateForm). En oscuro no hay sombra: separa el borde. */
+  --shadow-modal: 0 10px 25px -5px rgba(0,0,0,0.15); /* Modales y toasts. */
+}
+[data-theme="dark"] {
+  --bg: #0b0b0c;
+  --surface: #141416;
+  --surface-muted: #1c1c1f;
+  --border: #26262a;
+  --border-strong: #71717a;
+  --text: #f4f4f5;
+  --text-label: #e4e4e7;
+  --text-muted: #a1a1aa;
+  --link: #56a8d4;
+  --link-hover: #7fc0e3;
+  --accent: #56a8d4;
+  --accent-soft: rgba(86,168,212,0.12);
+  --focus-ring: rgba(86,168,212,0.3);
+  --primary: #56a8d4;
+  --primary-end: #56a8d4;
+  --on-primary: #04140e;
+  --danger: #ff9a9a;
+  --danger-bg: rgba(255,107,107,0.08);
+  --danger-border: rgba(255,107,107,0.4);
+  --success: #4ade80;
+  --success-bg: rgba(74,222,128,0.1);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251,191,36,0.1);
+  --info: #56a8d4;
+  --header-start: #141416;
+  --highlight-violet: #6d3bff;
+  --shadow-card: none;
+  --shadow-modal: 0 10px 25px -5px rgba(0,0,0,0.6);
+}
+:root {
+  --space-1: 4px; /* Separación mínima: icono y texto. */
+  --space-2: 8px; /* Etiqueta y campo; botones en grupo. */
+  --space-3: 12px; /* Entre opciones de elección. */
+  --space-4: 16px; /* Padding de alertas y avisos. */
+  --space-5: 20px; /* Entre campos de un formulario. */
+  --space-6: 24px; /* Padding de tarjetas y formularios. */
+  --space-8: 32px; /* Entre preguntas del formulario paciente; entre bloques de página. */
+  --space-10: 40px; /* Margen vertical de página. */
+  --radius-sm: 6px; /* Casillas. */
+  --radius-md: 8px; /* Botones, campos, alertas (rounded-lg de PrivateForm). */
+  --radius-lg: 12px; /* Tarjetas, modales, formularios (rounded-xl de PrivateForm). */
+  --radius-full: 9999px; /* Botones de portada, chips, botones de escala. */
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: Lexend, Inter, system-ui, sans-serif;
+  --text-display: 700 30px/36px var(--font-display); /* Título de portada o de pantalla de acceso. */
+  --text-h1: 700 24px/32px var(--font-display); /* Título de página. */
+  --text-h2: 600 20px/28px var(--font-display); /* Título de sección o de tarjeta. */
+  --text-body: 400 15px/22px var(--font-sans); /* Texto corrido. */
+  --text-body-sm: 400 14px/20px var(--font-sans); /* Texto de interfaz denso, enlaces bajo títulos, celdas de tabla. */
+  --text-input: 400 16px/24px var(--font-sans); /* Texto dentro de campos. Nunca menos de 16px: por debajo, iOS hace zoom al enfocar. */
+  --text-button: 600 15px/20px var(--font-sans); /* Texto de botones. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Contadores, pies, notas legales. */
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.h1 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-sm {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.input {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.button {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/static/fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/static/fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/static/fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/static/fonts/inter-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lexend";
+  src: url("/static/fonts/lexend-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lexend";
+  src: url("/static/fonts/lexend-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lexend";
+  src: url("/static/fonts/lexend-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

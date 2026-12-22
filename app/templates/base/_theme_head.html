@@ -1,0 +1,12 @@
+{# Design system styles and the theme bootstrap. Included in every page <head>.
+   The inline script sets <html data-theme> before the first paint:
+   saved choice (localStorage "pf-theme") first, then prefers-color-scheme.
+   Pages with <html data-theme-store="off"> (patient pages) never read or write
+   localStorage: they follow prefers-color-scheme and a manual switch lasts for the page. #}
+<script nonce="{{ request.state.csp_nonce }}">(function(){var d=document.documentElement,t=null;if(d.getAttribute("data-theme-store")!=="off"){try{t=localStorage.getItem("pf-theme")}catch(e){}}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.setAttribute("data-theme",t)})();</script>
+{# Tailwind first: its preflight resets button backgrounds, which bundle.css must override #}
+<link rel="stylesheet" href="/static/css/tailwind.min.css">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/bundle.css">
+<link rel="stylesheet" href="/static/css/privateform.css">
+<script src="/static/js/theme.js" defer nonce="{{ request.state.csp_nonce }}"></script>
